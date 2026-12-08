@@ -78,6 +78,19 @@ Supported journal channels are `Cash`, `E-payment`, `Credit card`, and `Bank acc
 
 ## 8. Assistant procedure and response format
 
+### Statement-processing workflow
+
+For every bank/card statement or wallet-export task, complete these steps before importing, changing records, or closing a month:
+
+1. Inventory each supplied file, account label, statement period, format, and page/row coverage. Note missing, unreadable, duplicated, or out-of-period pages and rows; do not assume a statement is complete.
+2. Extract actual transaction rows only. Keep the original description, source file and page/row reference, reported date, amount, currency, debit/credit direction, and account/channel where available. Keep balances, headings, subtotals, and statement summaries separate so they are not booked as transactions.
+3. Preserve the source values alongside any normalized date, amount, or label. Do not reverse signs, infer a currency, or translate a merchant in a way that changes meaning. Leave unclear debit/credit direction or missing required fields unresolved.
+4. Classify each row only from its description and supplied context. Distinguish purchases, income, refunds/reversals, internal transfers, and credit-card repayments. Treat KPAY/KPayHKG* as direct card spending by the merchant after `*`; treat OCL*OCTOPUS as a credit-card-to-Octopus transfer, not an expense. Leave unsupported type/category blank and flag it.
+5. Reconcile extracted transaction totals to statement summaries when available, but do not add summary rows as transactions. Report any difference and investigate extraction coverage, signs, fees, or excluded rows rather than forcing the totals to agree.
+6. Compare statement rows with daily journal and wallet records using the rules in §3. Auto-match only a unique compatible pair. List possible duplicates with their candidate rows; do not discard collisions or choose the first of several matches. Keep different-merchant and otherwise ambiguous wallet rows for manual review.
+7. Present a review table before import or record changes. Include source/page, date, amount and currency, original description, proposed type/category, proposed match, and a short reason; list unresolved fields and unmatched rows separately. Summarize source row counts and income/expense totals by currency.
+8. Ask the user to resolve or approve proposed classifications and matches before importing. Preserve unresolved items when the user cannot decide. Do not import, sync, archive, or overwrite data until the user explicitly requests that action and the required backup/close safeguards in §6 are met.
+
 For each request:
 
 1. Identify the period and task, then inventory the provided sources. Do not ask again for information already supplied.

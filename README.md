@@ -142,13 +142,17 @@ The detailed standalone guide is [`SETUP_GOOGLE_SHEETS.md`](SETUP_GOOGLE_SHEETS.
 - **A key was exposed:** Replace it in `Code.gs` and deploy a new version. Disconnecting in Ledgerly does not invalidate an exposed key.
 - **Sync fails:** Local data remains. Do not clear browser data. Fix the URL or tab names and run the preview again.
 
-### Use the portable AI skill
+### Use an AI assistant to process statements
 
 1. Import [`SKILL.md`](SKILL.md) into the assistant's Skills or custom-instructions area, or upload the file.
-2. Specify the period and task, such as reconciliation, de-duplication, categorization, or monthly close.
-3. Provide only relevant statements, wallet records, and daily entries. Reconciliation needs date, currency, amount, and channel. Never provide passwords or bank login details.
-4. Ask for matched, unmatched, duplicate-skipped, and unresolved counts before close. Explicitly confirm recurring items that differ from the expected amount by more than 10%.
-5. Review the assistant's output. Never commit private records or exports to this repository.
+2. Tell the assistant the statement month, the non-identifying account label, and the task you want done, such as extraction, reconciliation, or categorization.
+3. Upload only the relevant bank/card statement, wallet export, and daily-record file. For matching, the useful fields are date, amount, currency, channel/account, and wallet account; include the original description and source/merchant when available.
+4. Ask the assistant to list the statement transactions with the source file/page, original description, date, amount, currency, and proposed type/category. Tell it to keep balances, subtotals, and statement summaries separate from transactions.
+5. Ask it to identify missing pages or fields, unreadable rows, uncertain debit/credit direction, and differences between extracted transaction totals and the statement summary. It should flag these rather than guess.
+6. Ask it to compare rows with your wallet and daily records, show each proposed match and possible duplicate, and leave multiple candidates or different merchants for your judgment.
+7. Review the proposed rows, classifications, matches, and currency-separated totals. Correct or approve the uncertain items before asking the assistant to import or change records.
+8. Ask for counts of source rows, matched and unmatched rows, possible duplicates, unresolved rows, and any missing statement sources. Keep unresolved items visible; do not close the month until the app's close checks pass.
+9. Before importing, syncing, or closing, keep the original statements private and export a complete workspace backup when the app asks. Never provide bank passwords or one-time codes, or commit private statements, analysis, or exports to this repository.
 
 ### Data and technical notes
 
@@ -300,13 +304,17 @@ Ledgerly 是一個可重用的個人理財工作區，初始資料為空白。�
 - **金鑰外洩：**在 `Code.gs` 更換金鑰並部署新版本。在 Ledgerly 按解除連線並不會令已外洩的金鑰失效。
 - **同步失敗：**本機資料仍會保留。不要清除瀏覽器資料；修正網址或分頁名稱後重新預覽。
 
-### 使用可攜式 AI Skill
+### 使用 AI 助理處理月結單
 
 1. 將 [`SKILL.md`](SKILL.md) 匯入 AI 助理的 Skills／自訂指示區，或直接上傳檔案。
-2. 說明所需期間及工作，例如對帳、去重、分類或月結。
-3. 只提供相關月結單、電子錢包紀錄及每日記帳。對帳需要日期、幣別、金額及渠道。切勿提供密碼或銀行登入資料。
-4. 月結前要求助理回報已配對、未配對、略過重複及未解決項目的數量。週期支出與預期金額相差超過 10% 時，必須明確確認。
-5. 檢查助理輸出。切勿將私人資料或匯出檔提交到此 repository。
+2. 告訴助理月結單月份、非識別性帳戶名稱，以及你要它做的工作，例如整理明細、對帳或分類。
+3. 只上傳相關銀行／信用卡月結單、電子錢包匯出檔及每日記帳檔。配對通常需要日期、金額、幣別、渠道／帳戶及錢包帳戶；如有，亦提供原始描述、來源和商戶。
+4. 請助理逐筆列出月結單交易，並附上來源檔案／頁碼、原始描述、日期、金額、幣別和建議類型／分類。提醒它把餘額、小計和月結單摘要與交易明細分開。
+5. 請助理指出缺頁、缺少欄位、看不清的紀錄、無法確定的收支方向，以及交易總額與月結單摘要的差異；這些情況要標示待檢查，不要猜測。
+6. 請助理比對電子錢包及每日記帳紀錄，逐筆列出建議配對和可能重複項目；多個候選或商戶不同時，保留給你判斷。
+7. 檢查助理建議的明細、分類、配對及按幣別分開的總額。確認或更正不確定項目後，才要求助理匯入或更改紀錄。
+8. 要求助理回報來源列數、已配對及未配對筆數、可能重複、未解決項目和缺少的月結單來源。未解決項目要繼續保留；通過應用程式的月結檢查後才封存。
+9. 匯入、同步或封存前，保留原始月結單，並在應用程式要求時匯出完整工作區備份。切勿提供銀行密碼或一次性驗證碼，也不要把私人月結單、分析或匯出檔提交到此 repository。
 
 ### 資料及技術說明
 
