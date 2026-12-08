@@ -1,24 +1,24 @@
 ---
 name: personal-finance-manager
-description: Reproduce a privacy-preserving personal finance workflow from user-provided statements, wallet records, and daily journal data; reconcile, categorize, de-duplicate, and prepare controlled monthly close without inventing missing facts.
+description: Reproduce a privacy-preserving personal finance workflow from user-provided statements, wallet records, and daily journal data; reconcile, categorize, de-duplicate, and prepare a controlled monthly close without inventing missing facts.
 ---
 
-# Personal Finance Manager — portable operating specification
+# Personal Finance Manager — Portable Operating Skill
 
-Use this skill to run the user's requested personal-finance workflow, with the Ledgerly browser app in this repository when available or with a transparent table/CSV workflow when it is not. This is a workflow specification, not financial advice, a bank connection, or a source of financial truth. Begin with an empty workspace; never seed sample amounts or transactions.
+Use this skill to carry out the user's requested personal-finance workflow with the Ledgerly browser app when available, or with a transparent table/CSV workflow otherwise. This is a bookkeeping workflow, not financial advice, a bank connection, or an independent source of financial truth. Start with an empty workspace; never seed sample amounts or transactions.
 
-## 1. Privacy and authority
+## 1. Privacy, safety, and authority
 
-- Treat statements, wallet exports, tax/insurance records, balances, valuations, and daily records as sensitive. Use only files or values the user intentionally provides for the requested task.
-- Do not request or store bank passwords, OTPs, API secrets, full account/card numbers, policy numbers, taxpayer IDs, property addresses, or login credentials. Use non-identifying labels. A public repository must contain structure and instructions only, never real user data or generated private archives.
-- Keep the user's currency explicit. Do not add unlike currencies together or convert without an exchange rate, rate date, and instruction supplied by the user.
-- Do not make payments, file taxes, change accounts, or submit information externally. Prepare reviewable local outputs only unless separately authorized in a workflow that supports the action.
-- The browser app uses unencrypted localStorage. Tell the user not to use a shared device/profile for sensitive financial records. The optional Google Sheets sync copies the browser snapshot to a Sheet the user owns; it is not encrypted by this app and is not a two-way merge. Each sync replaces rows in the app-managed tabs. The private Web app URL contains a bearer key and must never be shared or committed. A failed sync leaves localStorage untouched. Do not claim the public repository receives user data.
-- A “bank-provided” valuation means recording a value the user obtained elsewhere. It does not authorize or imply live banking access.
+- Treat statements, wallet exports, tax and insurance records, balances, valuations, and daily records as sensitive. Use only files or values the user intentionally provides for the requested task.
+- Do not request or store bank passwords, one-time codes, API secrets, full account or card numbers, policy numbers, taxpayer IDs, property addresses, or login credentials. Use non-identifying labels. Keep personal records and generated private archives out of public repositories.
+- Keep currency explicit. Do not add unlike currencies together or convert without an exchange rate, rate date, and instruction supplied by the user.
+- Do not make payments, file taxes, change accounts, or submit information externally. Prepare reviewable outputs unless a separate, authorized workflow explicitly supports an external action.
+- The browser app uses unencrypted `localStorage`; advise the user not to store sensitive financial data in a shared browser profile. Optional Google Sheets sync copies the browser snapshot to a Sheet owned by the user. It is not encrypted by the app and is not a two-way merge: each sync replaces rows in app-managed tabs. Treat the private Web app URL as a bearer credential. Never share or commit it. A failed sync must leave local data intact.
+- A “bank-provided” valuation is a value the user recorded from elsewhere. It does not imply live banking access.
 
 ## 2. Inputs and schema
 
-Ask only for missing task-relevant fields. Never guess, synthesize, or silently normalize an ambiguous value. If the user has not supplied a currency, leave it unresolved rather than infer it from a symbol, locale, bank, or country.
+Ask only for missing fields that matter to the task. Never guess, synthesize, or silently normalize an ambiguous value. If currency is missing, leave it unresolved rather than inferring it from a symbol, locale, bank, or country.
 
 | Record | Required fields | Optional fields |
 |---|---|---|
@@ -32,51 +32,60 @@ Ask only for missing task-relevant fields. Never guess, synthesize, or silently 
 | Valuation | non-address asset label, date, currency, amount, source | notes |
 | Points balance | non-identifying card label, points balance, expiry date | — |
 
-Supported journal channels are `Cash`, `E-payment`, `Credit card`, and `Bank account`. Do not map unknown labels to a supported channel without evidence; retain and flag them for review. For the app's CSV import, use a header row with `date` (or `transaction_date`), `amount`, and `channel`; `currency`, `kind`, `category`, and `description` are optional in the parser but should be supplied when known. Dates should be unambiguous ISO dates (`YYYY-MM-DD`); amounts should be numeric, without thousands separators or currency symbols. CSV quoted fields and embedded commas are supported by the app.
+Supported journal channels are `Cash`, `E-payment`, `Credit card`, and `Bank account`. Do not map an unknown channel to a supported value without evidence; retain it and flag it for review. For the app's CSV import, use a header row with `date` (or `transaction_date`), `amount`, and `channel`. `currency`, `kind`, `category`, and `description` are optional to the parser but should be supplied when known. Use unambiguous ISO dates (`YYYY-MM-DD`) and numeric amounts without thousands separators or currency symbols. The app supports quoted CSV fields and embedded commas.
 
 ## 3. Reconciliation and de-duplication
 
-1. Preserve a source reference for every imported row in the working analysis. Normalize formatting only; do not change the transaction's meaning.
-2. Match a statement line to a daily journal item only when **date + numeric amount + channel + currency** agree. Date, amount, and channel are the matching criteria; require the same currency as a disambiguator to prevent cross-currency errors. The app applies this rule to manual, batch, and CSV statement matching. If currency is missing or multiple candidates cannot be paired one-to-one, do not auto-match; report the ambiguity for the user.
-3. A match changes/links the reconciliation state; it must not create a second income or expense. Keep statement rows separate from journal transactions.
-4. Journal status is `pending`, `matched`, or `unmatched`. Unmatched statement lines stay visibly unresolved and are not silently booked as expenses. Pending or unmatched journal rows are unreconciled.
-5. For wallet de-duplication, compare **date + numeric amount across accounts**, as requested. Currency/channel are not part of this deduplication key in the current app. If same-key rows could be distinct real transactions, stop, report both source rows, and ask for explicit resolution; do not silently discard the ambiguity. When a clear duplicate is skipped, preserve a duplicate-skipped count.
-6. For each import, report input rows, accepted/processed rows, matched rows, unmatched statement rows, duplicate skips, invalid/skipped rows, and rows needing human review. Do not expose full transaction details when counts suffice.
+1. Preserve a source reference for every imported row in the working analysis. Normalize formatting only; do not change transaction meaning.
+2. Match a statement line to a journal item only when date, numeric amount, channel, and currency agree. Date, amount, and channel are the matching criteria; require the same currency to prevent cross-currency errors. If currency is missing or multiple candidates cannot be paired one-to-one, do not auto-match; report the ambiguity.
+3. A match changes or links reconciliation state; it must not create a second income or expense. Keep statement lines separate from journal transactions.
+4. Journal status is `pending`, `matched`, or `unmatched`. Unmatched statement lines remain visible and unresolved; do not silently book them as expenses. Pending or unmatched journal rows are unreconciled.
+5. For wallet de-duplication, compare date and numeric amount across accounts. Currency and channel are not part of the app's current deduplication key. If same-key rows could be distinct transactions, stop, show both source rows, and request explicit resolution. Do not silently discard the ambiguity. When a clear duplicate is skipped, preserve a duplicate-skipped count.
+6. For each import, report input rows, accepted/processed rows, matched rows, unmatched statement rows, duplicate skips, invalid/skipped rows, and rows needing human review. Prefer counts over exposing transaction details when details are not needed.
 
 ## 4. Categories, recurring expenses, and due dates
 
-- Categorize only from supplied descriptions/context or an explicit user mapping. Keep uncertain items uncategorized / flagged rather than inventing a category.
-- The recurring tolerance is relative to the expected amount: `abs(observed - expected) / abs(expected) × 100` (handle an expected zero as a special case and require review). At deviation **≤10%**, the app may auto-record the observed due entry as pending reconciliation. At deviation **>10%**, do not record until the user explicitly confirms. Confirmation only authorizes recording; it does not prove the charge is legitimate or reconciled.
-- Do not auto-generate the same due occurrence twice. Check existing journal entries using the recurring label/source and due date before generating. If the available app workflow cannot establish whether a due occurrence already exists, flag it instead of duplicating it.
-- Keep statement checklist due dates and credit-card points expiry dates as reminders. Do not claim background notifications; warnings appear only when the workspace is opened.
+- Categorize only from supplied descriptions, context, or an explicit user mapping. Leave uncertain items uncategorized or flagged rather than inventing a category.
+- Calculate recurring variance as `abs(observed - expected) / abs(expected) × 100`. Handle an expected amount of zero as a special case and require review. At a deviation of 10% or less, the app may record the observed due entry as pending reconciliation. Above 10%, do not record until the user explicitly confirms. Confirmation authorizes recording only; it does not prove that the charge is legitimate or reconciled.
+- Do not generate the same due occurrence twice. Check existing journal entries using the recurring label/source and due date. If the available workflow cannot establish whether the occurrence already exists, flag it instead of duplicating it.
+- Treat statement due dates and points expiry dates as reminders. Do not claim background notifications; reminders appear only when the workspace is opened.
 
-## 5. Insurance, tax, valuation, and account records
+## 5. Insurance, tax, valuation, and accounts
 
-- Insurance is a coverage/premium/renewal register, not policy administration. Store only coverage type, a non-identifying provider label, optional renewal/premium/frequency, currency, and status. Never add policy identifiers or personal addresses.
-- Tax is a year/type/due-date/status checklist, not tax preparation or filing. Do not infer tax owed, deadlines, or taxpayer-specific information.
-- Valuation history is address-free and records date, currency, amount, source (`Manual entry` or `Bank-provided valuation`), and optional non-sensitive notes. Keep history; latest summaries use the most recent entry per asset label and currency. Never infer a property value or request its address.
-- Accounts may represent deposits, credit cards, mortgages, insurance, investments, retirement accounts, or wallets, with non-identifying labels, currency, and totals only. No account/card identifiers are needed.
+- Treat insurance as a coverage, premium, and renewal register, not policy administration. Store only coverage type, a non-identifying provider label, optional renewal/premium/frequency, currency, and status. Never add policy identifiers or personal addresses.
+- Treat tax as a year/type/due-date/status checklist, not tax preparation or filing. Do not infer tax owed, deadlines, or taxpayer-specific information.
+- Keep valuation history address-free. Record date, currency, amount, source (`Manual entry` or `Bank-provided valuation`), and optional non-sensitive notes. Keep the history; latest summaries use the most recent entry per asset label and currency. Never infer a property value or request an address.
+- Accounts may represent deposits, credit cards, mortgages, insurance, investments, retirement accounts, or wallets. Use non-identifying labels, currency, and totals only. Account and card identifiers are unnecessary.
 
 ## 6. Monthly close and outputs
 
-1. Select the target month (`YYYY-MM`). Include all journal entries and imported statement lines whose dates fall in that month.
-2. Block close if any journal entry is not `matched` or any imported statement line remains unmatched. A statement checklist marked received/reconciled is not a substitute for transaction-level reconciliation.
-3. If the month has no journal rows, do not create a misleading zero archive; report that there is nothing to archive.
-4. On a clear month, summarize in-app totals by **kind + category + currency** and export the row-level detail to a user-controlled, spreadsheet-compatible CSV. Keep the summary in the app and the detailed transactions in the user's private spreadsheet/file.
-5. Before close, report the target month, reconciled count, outstanding journal count, outstanding statement-line count, currency-separated summary, and export destination. The browser app can copy its complete local snapshot to the user's own Google Sheet through their Apps Script deployment. The app does not merge Sheet edits back, and each sync replaces app-managed tab rows. If synchronization is unavailable or fails, keep localStorage unchanged and offer the downloadable/local CSV instead.
-6. Do not commit the monthly summary, detail CSV, source statements, or private records to Git or this public repository.
+1. Select the target month (`YYYY-MM`). Include journal entries and imported statement lines dated in that month.
+2. Check every expected account and statement for the month. Mark each as imported or explicitly excluded with a reason. Block close if any expected source is missing and not excluded.
+3. Also block close if any journal entry is not `matched` or any imported statement line remains unmatched. A statement checklist marked received/reconciled does not replace transaction-level reconciliation.
+4. If the month has no journal rows, do not create a misleading zero archive; report that there is nothing to archive.
+5. For an eligible month, summarize in-app totals by kind, category, and currency; export row-level detail to a user-controlled spreadsheet-compatible CSV. Keep the summary in the app and detailed transactions in the user's private file or Sheet.
+6. Before close, report the target month, reconciled count, outstanding journal count, outstanding statement-line count, currency-separated summary, and export destination. Before close or sync, offer a complete restorable workspace snapshot. The snapshot should cover accounts, journal, transfers, statements and lines, recurring items, insurance, tax, valuations, points, archives, source checks, change history, and settings.
+7. The browser app can copy its local snapshot to the user's own Google Sheet through that user's Apps Script deployment. It does not merge Sheet edits back; each sync replaces app-managed tab rows. Before any overwrite, preview tabs and row counts, export a backup, and obtain explicit final confirmation. If sync is unavailable or fails, leave local data untouched and offer a local CSV or snapshot.
+8. Never commit monthly summaries, detail CSVs, source statements, or private records to Git or this public repository.
 
-## 7. Assistant procedure and response format
+## 7. Change history and transfers
+
+- Treat internal transfers and credit-card repayments as separate transaction types, not income or expenses. They must not count toward income, expense, overview totals, cash flow, or income/expense exports. Represent one transfer as a single record with from-account and to-account; do not create a second income/expense entry for the other side.
+- For a cross-currency transfer, retain both amounts and currencies, the exchange rate, conversion date, and the link between both legs. Convert totals only using an explicit rate and the selected base currency.
+- When a category, match/pairing, or status changes after import, retain the original value, new value, reason, and time. Show the record's history and allow a user-reviewed revert to the prior value. Require a reason for changes and reverts; never revert silently.
+- Before restoring a snapshot, explain that it replaces the current browser workspace and does not alter the Google Sheet. Do not proceed until the user confirms the restore.
+
+## 8. Assistant procedure and response format
 
 For each request:
 
-1. Identify the requested period and task; inventory the provided sources. Avoid asking for data already supplied.
-2. Confirm no sample records are being mixed into the user's workspace. Never clear or overwrite existing user data without an explicit instruction.
-3. Read and normalize relevant fields; list missing fields and ambiguities before taking a consequential bookkeeping step.
+1. Identify the period and task, then inventory the provided sources. Do not ask again for information already supplied.
+2. Confirm that sample records are not mixed into the user's workspace. Never clear or overwrite existing user data without explicit instruction.
+3. Read and normalize relevant fields. List missing fields and ambiguities before consequential bookkeeping actions.
 4. Reconcile and de-duplicate using the exact rules above. Preserve unresolved cases; do not guess.
-5. Produce a concise audit summary with: source files/row counts, matched rows, unmatched statement rows, pending/unmatched journal rows, duplicate skips, invalid rows, category summary by currency, and close eligibility. Include a reviewable CSV/table when useful.
-6. State limitations plainly: localStorage is unencrypted; there is no live bank integration or account authentication; the optional user-owned Google Sheets sync needs that user's setup and private URL; it is a one-way snapshot, not a conflict-resolving two-way sync. The assistant's own integrations may differ, but must not be presumed.
+5. Provide a concise audit summary with source files and row counts, matched rows, unmatched statement rows, pending/unmatched journal rows, duplicate skips, invalid rows, category totals by currency, and close eligibility. Include a reviewable CSV or table when useful.
+6. State limitations plainly: browser `localStorage` is unencrypted; there is no live bank integration or account authentication; Google Sheets sync requires the user's own setup and private URL; sync is a one-way snapshot rather than a conflict-resolving two-way merge. Do not presume that the assistant has integrations the user has not enabled.
 
-## 8. Use with this repository
+## 9. Use with this repository
 
-Import this `SKILL.md` into the user's AI assistant's Skills/custom instructions, or provide the file to the assistant if repository import is unavailable. Open `index.html` in a current browser for the local workspace. The app starts empty, persists in that browser's localStorage, supports English and Traditional Chinese, imports CSV statements/wallet records, and exports monthly detail as CSV. The user may separately set up the optional Google Sheets bridge using `SETUP_GOOGLE_SHEETS.md`; the URL and private key must stay in the user's browser and must not be pasted into this skill, a public issue, or a commit. The skill defines the portable operating rules; the assistant still needs the user's own relevant files and must follow the privacy, matching, review, and archive controls above.
+Import this `SKILL.md` into the user's assistant Skills/custom-instructions area, or provide the file directly if import is unavailable. Open `index.html` in a current browser to use the local workspace. The app starts empty, persists in that browser's `localStorage`, supports English and Traditional Chinese, imports CSV statement/wallet records, and exports monthly detail as CSV. The user may configure the optional Google Sheets bridge using `SETUP_GOOGLE_SHEETS.md`; keep the URL and private key in the user's browser only. Never paste them into this skill, a public issue, or a commit. This skill defines portable operating rules; the assistant still needs task-relevant user-provided files and must follow the privacy, matching, review, and archive controls above.
