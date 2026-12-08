@@ -1,0 +1,14 @@
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.xlsx
+*.xls
+*.ods
+*.csv
+*.pdf
+*.ofx
+*.qfx
+*.qif
+*.mt940
+*.jsonl
