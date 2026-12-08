@@ -7,13 +7,13 @@ Ledgerly is a reusable personal-finance workspace that starts with empty data. I
 ### Features
 
 - **Overview and accounts:** Track account labels, types, currencies, and totals for deposits, credit cards, mortgages, insurance, investments, retirement accounts, and wallets. No account or card numbers are needed.
-- **Daily Journal:** Use Quick entry for a shorter form with today's date and remembered preferences. Optional fields stay out of the way. Statement matching uses date, amount, channel, and currency; matching never creates a second transaction. “Match all” uses each statement line at most once.
+- **Daily Journal:** Use Quick entry for a shorter form with today's date and remembered preferences. Optional fields stay out of the way. Statement matching uses date, amount, channel, and currency; it auto-matches only unique one-to-one candidates. Ambiguous rows are left for review, and already-paired entries cannot be reused.
 - **Income and expenses:** Review totals by category and currency. Unlike currencies are never added together.
-- **Wallet de-duplication:** Skip repeated entries by date and amount across accounts. Review ambiguous cases rather than silently discarding a potentially distinct transaction.
+- **Wallet de-duplication:** Skip repeated wallet rows only when date, amount, and currency match across accounts, so a different-currency transaction is retained. Missing type or category stays blank and must be reviewed; no expense or “Other” value is guessed.
 - **Recurring expenses:** Generate due entries on demand. A difference of 10% or less from the expected amount may be recorded automatically as pending reconciliation; a difference above 10% requires explicit confirmation. Early or duplicate generation is blocked.
 - **Insurance and valuation:** Track renewal and premium reminders and address-free valuation histories. “Bank-provided” means a value the user recorded from elsewhere; there is no live bank connection.
 - **Tax, statements, and points:** Track tax periods, statement dates, and credit-card point expiries.
-- **Monthly close:** Check every expected account/statement as Imported, Missing, or Excluded. Exclusion requires a reason. Missing sources and unreconciled entries block close. Keep summaries in the app and export detail as CSV.
+- **Monthly close:** Check every expected account/statement as Imported, Missing, or Excluded. Exclusion requires a reason. Missing sources, unlinked reconciliation statuses, unclassified entries, and missing base-currency rates block close. A month with no journal transactions cannot be archived. The CSV includes source and statement-line rows plus the exchange rate and converted amount used for each journal total.
 - **Google Sheets copy:** Preview the app-managed tabs and row counts, export a backup, and explicitly confirm before overwriting. The app remains usable offline; failed syncs do not clear local data.
 - **Accessibility:** Large-text mode, higher-contrast text, larger touch targets, visible keyboard focus, a skip link, and mobile navigation that wraps without horizontal scrolling.
 - **Language:** The app interface supports English and Traditional Chinese.
@@ -152,13 +152,13 @@ Ledgerly 是一個可重用的個人理財工作區，初始資料為空白。�
 ### 功能
 
 - **總覽及帳戶：** 以非識別性名稱、類型、幣別及總額管理存款、信用卡、按揭、保險、投資、退休帳戶及電子錢包。不需要帳戶或信用卡號碼。
-- **每日記帳：** 使用快速記帳開啟精簡表單，預設今天日期及最近使用的偏好；選填欄位不會阻礙操作。月結單配對使用日期、金額、渠道及幣別，不會因此新增第二筆交易。「全部配對」每條月結單明細最多只會配對一次。
+- **每日記帳：** 使用快速記帳開啟精簡表單，預設今天日期及最近使用的偏好；選填欄位不會阻礙操作。月結單配對使用日期、金額、渠道及幣別，只會自動配對唯一的一對一候選；模糊候選會保留人工檢查，手動配對時須選擇明細，不會因此新增第二筆交易。已配對記帳也不能重複連結。
 - **收入及支出：** 按類別和幣別查看總額，不會把不同幣別直接相加。
-- **電子錢包去重：** 跨帳戶按日期和金額略過重複資料；遇到可能是不同真實交易的模糊情況時，先交由使用者檢查，不會靜默刪除。
+- **電子錢包去重：** 跨帳戶只有日期、金額及幣別相同才略過疑似重複，因此不同幣別不會誤刪。缺少收支類型或分類時保留空白，供使用者檢查，不會猜成支出或「其他」。
 - **週期支出：** 按需要產生到期記錄。與預期金額相差 10% 或以下時，可自動記錄為待對帳；相差超過 10% 時必須明確確認。系統會阻止提早產生或重複產生同一期記錄。
 - **保險及估值：** 記錄續保及保費提醒，以及不含地址的估值歷史。「銀行提供」代表使用者從其他地方取得後自行記錄的估值；並非即時連接銀行。
 - **稅務、月結單及積分：** 追蹤課稅期間、月結單日期及信用卡積分到期日。
-- **月結：** 檢查每個預期帳戶／月結單是否「已匯入」、「缺少」或「已排除」。排除必須填寫原因。缺少來源或未完成對帳的項目會阻止封存。總結保留在應用程式，明細可匯出為 CSV。
+- **月結：** 檢查每個預期帳戶／月結單是否「已匯入」、「缺少」或「已排除」。排除必須填寫原因。缺少來源、未建立月結單連結、分類未完成或缺少本位幣匯率都會阻止封存；沒有記帳交易時不建立空封存。CSV 會包含來源與月結單明細，以及摘要換算所用的匯率和本位幣金額。
 - **Google 試算表複製：** 先預覽由應用程式管理的分頁及列數、匯出備份，再明確確認覆寫。離線時仍可使用；同步失敗不會清除本機資料。
 - **無障礙設計：** 大字模式、較高文字對比、較大的觸控範圍、清晰鍵盤焦點、跳至主要內容連結，以及不需左右捲動的手機版導覽。
 - **語言：** 應用程式介面支援英文及繁體中文。
