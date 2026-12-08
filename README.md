@@ -9,7 +9,7 @@ Ledgerly is a reusable personal-finance workspace that starts with empty data. I
 - **Overview and accounts:** Track account labels, types, currencies, and totals for deposits, credit cards, mortgages, insurance, investments, retirement accounts, and wallets. No account or card numbers are needed.
 - **Daily Journal:** Use Quick entry for a shorter form with today's date and remembered preferences. Optional fields stay out of the way. Statement matching uses date, amount, channel, and currency; it auto-matches only unique one-to-one candidates. Ambiguous rows are left for review, and already-paired entries cannot be reused.
 - **Income and expenses:** Review totals by category and currency. Unlike currencies are never added together.
-- **Wallet de-duplication:** Skip repeated wallet rows only when date, amount, and currency match across accounts, so a different-currency transaction is retained. Missing type or category stays blank and must be reviewed; no expense or “Other” value is guessed.
+- **Wallet imports and matching:** Date/amount/currency collisions are never silently discarded. Skipped rows stay in a visible review list with the possible duplicate, source, and merchant; confirm or restore each row. Source/aggregator and final merchant are stored separately. AlipayHK and WeChat Pay lines auto-match only when date, amount, currency, wallet account, and merchant are compatible and the pair is unique; ambiguous or different-merchant cases require manual review. KPAY/KPayHKG* is a card-payment gateway, not a wallet; its merchant after `*` is retained as the direct card-spending merchant/category. OCL*OCTOPUS top-ups are transfers between a credit-card account and an Octopus wallet, never expenses. Only AlipayHK*, WeChat Pay, PAYME, and OCL*OCTOPUS are treated as wallet-related.
 - **Recurring expenses:** Generate due entries on demand. A difference of 10% or less from the expected amount may be recorded automatically as pending reconciliation; a difference above 10% requires explicit confirmation. Early or duplicate generation is blocked.
 - **Insurance and valuation:** Track renewal and premium reminders and address-free valuation histories. “Bank-provided” means a value the user recorded from elsewhere; there is no live bank connection.
 - **Tax, statements, and points:** Track tax periods, statement dates, and credit-card point expiries.
@@ -25,6 +25,19 @@ Ledgerly is a reusable personal-finance workspace that starts with empty data. I
 3. Choose the base currency in **Settings / Sync**. New record forms use it as their currency default; quick-entry and income/expense forms use today's date by default.
 4. Use Quick entry for daily records. Cancel or close a dialog with its top-right X at any time; closing does not trigger required-field validation.
 5. Keep your browser profile under your control. Browser `localStorage` is not encrypted.
+
+### Wallet imports, duplicate review, and matching
+
+1. Prepare a wallet CSV with `date`, `amount`, and `currency` columns. Include `source` (the wallet/aggregator name) and `merchant` (the final shop) in separate columns when available. Include `wallet_account` if you have more than one wallet.
+2. In **Daily Journal**, click **Import wallet CSV** and choose the file.
+3. If two rows share date, amount, and currency, open **Imported rows skipped for review** below the journal. The row shows its source, merchant, and the existing row it may duplicate.
+4. Compare the shop and source. If it is the same purchase, click **Confirm duplicate / dismiss**.
+5. If it is a different purchase—even the same amount on the same day—click **Restore as separate record**. Do not dismiss it as a duplicate.
+6. AlipayHK*/WeChat Pay rows can auto-match an existing wallet entry only when date, amount, currency, wallet account, and merchant are compatible and there is exactly one candidate. Check the matched status after import.
+7. If there are multiple candidates or the shop names differ, the app leaves the rows unmatched. In **Daily Journal**, click **Match** for the wallet record, compare the listed source and merchant, choose the correct statement line, and enter a reason.
+8. Treat `KPAY*` / `KPayHKG*` as direct credit-card spending, not an e-wallet. The app keeps the merchant after `*` as the merchant/category; do not create a second wallet copy.
+9. Treat `OCL*OCTOPUS` as a transfer from the credit card to the Octopus wallet, not an expense. If the app cannot identify exactly one card and one Octopus wallet account, open the review list. If the row shows a matching existing transfer, click **Link to existing transfer** and choose the correct transfer; otherwise click **Create transfer** and choose both accounts. For a repeat-imported top-up, choose **Confirm duplicate / dismiss** if it is the same top-up, or **Create transfer** if it is another top-up. The statement line is not counted as spending.
+10. Only AlipayHK*, WeChat Pay, PAYME, and OCL*OCTOPUS top-ups are wallet-related. Do not mark KPAY rows as wallet records.
 
 ### Google Sheets setup
 
@@ -154,7 +167,7 @@ Ledgerly 是一個可重用的個人理財工作區，初始資料為空白。�
 - **總覽及帳戶：** 以非識別性名稱、類型、幣別及總額管理存款、信用卡、按揭、保險、投資、退休帳戶及電子錢包。不需要帳戶或信用卡號碼。
 - **每日記帳：** 使用快速記帳開啟精簡表單，預設今天日期及最近使用的偏好；選填欄位不會阻礙操作。月結單配對使用日期、金額、渠道及幣別，只會自動配對唯一的一對一候選；模糊候選會保留人工檢查，手動配對時須選擇明細，不會因此新增第二筆交易。已配對記帳也不能重複連結。
 - **收入及支出：** 按類別和幣別查看總額，不會把不同幣別直接相加。
-- **電子錢包去重：** 跨帳戶只有日期、金額及幣別相同才略過疑似重複，因此不同幣別不會誤刪。缺少收支類型或分類時保留空白，供使用者檢查，不會猜成支出或「其他」。
+- **電子錢包匯入及配對：** 日期、金額及幣別相同的碰撞不會靜默略過；檢查清單會顯示來源、商戶及可能的原有紀錄，讓使用者逐筆確認或還原。來源／聚合平台和實際商戶分開保存。AlipayHK 及 WeChat Pay 只有在日期、金額、幣別、錢包帳戶及商戶相容，且只有一個候選時才會自動配對；商戶不同或候選模糊時交由人工判斷。KPAY/KPayHKG* 是支付閘道，星號後為直接信用卡消費商戶；OCL*OCTOPUS 增值則是信用卡至八達通的轉帳，不是支出。
 - **週期支出：** 按需要產生到期記錄。與預期金額相差 10% 或以下時，可自動記錄為待對帳；相差超過 10% 時必須明確確認。系統會阻止提早產生或重複產生同一期記錄。
 - **保險及估值：** 記錄續保及保費提醒，以及不含地址的估值歷史。「銀行提供」代表使用者從其他地方取得後自行記錄的估值；並非即時連接銀行。
 - **稅務、月結單及積分：** 追蹤課稅期間、月結單日期及信用卡積分到期日。
@@ -170,6 +183,19 @@ Ledgerly 是一個可重用的個人理財工作區，初始資料為空白。�
 3. 在「設定／同步」選擇總額本位幣。新紀錄表單會預設使用本位幣；快速記帳及收入／支出表單會預設今天日期。
 4. 使用「快速記帳」輸入每日資料。任何時候都可以按「取消」或右上角 X 關閉對話框；關閉時不會觸發必填欄位驗證錯誤。
 5. 請使用自己控制的瀏覽器及使用者設定檔。瀏覽器 `localStorage` 未加密。
+
+### 電子錢包匯入、重複檢查及配對
+
+1. 準備錢包 CSV，至少要有 `date`、`amount` 及 `currency` 欄。資料齊全時，請把 `source`（錢包／聚合平台）和 `merchant`（實際商戶）分開放在兩欄；如有多個錢包，請加入 `wallet_account` 欄。
+2. 在「每日記帳」按「匯入電子錢包 CSV」，再選擇 CSV 檔案。
+3. 如有日期、金額及幣別相同的紀錄，請查看記帳表格下方的「匯入後略過、待檢查的紀錄」。清單會顯示來源、商戶及可能重複的原有紀錄。
+4. 比較商戶及來源。如確定是同一筆消費，按「確認為重複／移除清單」。
+5. 如是另一筆消費，即使日期和金額一樣，也要按「還原為另一筆紀錄」，不要當成重複項目移除。
+6. AlipayHK*／WeChat Pay 明細只有在日期、金額、幣別、錢包帳戶及商戶相符，而且只有一個候選時，才會自動配對。匯入後請查看對帳狀態。
+7. 如有多個候選或商戶名稱不同，應用程式會保留未配對狀態。在「每日記帳」按該筆錢包紀錄的「配對」，比較清單中的來源及商戶，選擇正確的月結單明細並輸入原因。
+8. `KPAY*`／`KPayHKG*` 是直接信用卡消費，不是電子錢包。程式會保留星號後的商戶名稱作為商戶／分類；不要再新增一筆錢包紀錄。
+9. `OCL*OCTOPUS` 是信用卡轉帳至八達通錢包，不是支出。如程式無法唯一識別一個信用卡帳戶和一個八達通錢包，請查看檢查清單。如清單顯示現有轉帳，按「連結至現有轉帳」並選擇正確的一筆；否則按「建立轉帳」並選擇兩個帳戶。重複匯入的增值紀錄，如確認是同一筆，按「確認為重複／移除清單」；如是另一筆增值，按「建立轉帳」。月結單明細不會計作支出。
+10. 只有 AlipayHK*、WeChat Pay、PAYME 及 OCL*OCTOPUS 增值屬於錢包相關項目。不要把 KPAY 項目當成錢包紀錄。
 
 ### Google 試算表設定
 

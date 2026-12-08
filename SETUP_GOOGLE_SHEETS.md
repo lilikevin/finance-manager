@@ -79,6 +79,23 @@
 11. 按「封存本月」；如仍有缺少、未對帳項目或未匯出備份，按鈕會被停用。
 12. 查看封存後的來源狀態快照；已封存月份的來源清單不會再修改。
 
+### 電子錢包匯入及核對
+
+1. 準備錢包 CSV，至少要有 `date`、`amount` 及 `currency` 欄。
+2. 如有資料，將 `source`（AlipayHK、WeChat Pay 等平台名稱）和 `merchant`（實際商店名稱）分開放在兩欄。
+3. 如有多個錢包，加入 `wallet_account` 欄，填入應用程式「帳戶」內相同的錢包名稱。
+4. 在 Ledgerly 開啟「每日記帳」。
+5. 按「匯入電子錢包 CSV」，再選擇準備好的檔案。
+6. 如有略過的紀錄，向下查看「匯入後略過、待檢查的紀錄」清單；不要只看短暫出現的訊息。
+7. 逐筆比較日期、金額、來源、商戶及清單所列的可能重複紀錄。
+8. 確定是同一筆消費時，按「確認為重複／移除清單」。
+9. 確定是另一筆消費時，按「還原為另一筆紀錄」。同一天同金額但不同商店的消費要分開保留。
+10. 匯入 AlipayHK* 或 WeChat Pay 的月結單明細時，只有日期、金額、幣別、錢包帳戶及商戶相符且只有一個候選，程式才會自動配對。
+11. 如有多筆候選或商戶不同，程式會保留未配對。按「配對」，核對來源和商戶，選擇正確明細並輸入原因。
+12. `KPAY*`／`KPayHKG*` 是支付閘道，不是電子錢包。星號後的文字是實際商戶；程式會把它保留為直接信用卡消費的商戶／分類，不會當成錢包紀錄。
+13. `OCL*OCTOPUS` 增值是信用卡轉帳到八達通錢包，不是支出。若清單顯示現有轉帳，按「連結至現有轉帳」並選擇正確的一筆；否則按「建立轉帳」，再選一個信用卡帳戶和一個八達通錢包。重複匯入時，只有確定是同一筆增值才按「確認為重複／移除清單」；另一筆增值則按「建立轉帳」。
+14. 只有 AlipayHK*、WeChat Pay、PAYME 和 OCL*OCTOPUS 增值屬錢包相關項目；不要將 KPAY 當作錢包。
+
 ### 每次同步：預覽、匯出備份、最後確認
 
 1. 在 Ledgerly 開啟「設定／同步」。
@@ -211,6 +228,23 @@
 10. Click “Export full workspace backup” and save the JSON file.
 11. Click “Close and archive month”; the button is disabled while a source is missing, an entry is unreconciled, or no backup has been exported.
 12. Review the source-status snapshot saved with the archive; a closed month’s checklist is frozen.
+
+### Import wallet records and check matches
+
+1. Prepare a wallet CSV with at least `date`, `amount`, and `currency` columns.
+2. When available, put `source` (the platform name, such as AlipayHK or WeChat Pay) and `merchant` (the actual shop) in separate columns.
+3. If you have more than one wallet, add a `wallet_account` column with the same wallet name used in the app's **Accounts** page.
+4. Open **Daily Journal** in Ledgerly.
+5. Click **Import wallet CSV**, then choose the file.
+6. If any rows were skipped, scroll down to **Imported rows skipped for review**. Do not rely only on the short message that appears after import.
+7. Compare each row's date, amount, source, merchant, and the possible existing row listed beside it.
+8. If it is the same purchase, click **Confirm duplicate / dismiss**.
+9. If it is a different purchase, click **Restore as separate record**. Keep separate purchases, even when the date and amount are identical but the shops differ.
+10. When importing AlipayHK* or WeChat Pay statement lines, the app auto-matches only when date, amount, currency, wallet account, and merchant are compatible and there is exactly one candidate.
+11. If there are multiple candidates or different merchant names, the app leaves the row unmatched. Click **Match**, compare the source and merchant, select the right line, and enter a reason.
+12. `KPAY*` / `KPayHKG*` is a payment gateway, not an e-wallet. The text after `*` is the actual merchant; the app preserves it as direct credit-card spending merchant/category, not as a wallet record.
+13. `OCL*OCTOPUS` top-ups are transfers from a credit card to the Octopus wallet, not expenses. If the row appears in the review list with a matching transfer, click **Link to existing transfer** and select the correct one. Otherwise click **Create transfer**, then choose one credit-card account and one Octopus wallet. For a repeat-imported top-up, confirm it as a duplicate only if it is the same top-up; use **Create transfer** for another top-up.
+14. Only AlipayHK*, WeChat Pay, PAYME, and OCL*OCTOPUS top-ups are wallet-related. Do not treat KPAY as a wallet.
 
 ### Before each sync: preview, export a backup, confirm
 
