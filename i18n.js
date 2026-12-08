@@ -18,6 +18,10 @@ window.LedgerI18n = (() => {
   };
   Object.assign(zh,{
     'category':'分類','status':'狀態','statementLineId':'月結單明細編號','pairedJournalId':'已連結記帳紀錄','fxRateToBase':'兌成本位幣匯率',
+    'active':'有效','review':'待檢視','expired':'已到期','received':'已收到','reconciled':'已對帳','Statement checklist':'月結單清單','PERIOD':'期間','Toggle status':'切換狀態','Add statement checklist item':'新增月結單清單項目','Add journal entry':'新增記帳項目','Exchange rate to base currency (optional)':'兌成本位幣匯率（選填）','One linked record for internal transfers and credit-card repayments. These are not income or expense.':'內部轉帳及信用卡還款只記為一筆連結紀錄；不屬於收入或支出。','No transfers':'尚無轉帳紀錄','Add an internal transfer or credit-card repayment. Both legs are stored as one linked record.':'新增內部轉帳或信用卡還款；兩個方向會儲存為同一筆連結紀錄。',
+    'Use non-identifying labels only. This module has no address, policy-number, taxpayer-identifier or credential fields.':'只使用不含個人識別資訊的標籤。本模組不設地址、保單號碼、納稅人識別碼或登入憑證欄位。',
+    'Build an address-free history of asset valuations by date, currency, and source.':'依日期、幣別及來源建立不含地址的資產估值紀錄。',
+    'Bank-provided valuation means recording a value obtained elsewhere; this app does not establish live bank connections or store login details.':'「銀行提供估值」是記錄從其他地方取得的金額；本程式不會即時連接銀行，也不會儲存登入資料。',
     'Monthly close source checklist':'月結來源檢查清單',
     'For each account, import this month’s statement or exclude it with a reason.':'每個帳戶都要匯入本月月結單，或填寫原因以排除此帳戶。',
     'Month':'月份','Close blocked: missing statements.':'封存已暫停：仍有缺少的月結單。','Source check complete.':'來源檢查完成。','source(s) explicitly excluded; reasons are shown below.':'項來源已明確排除；原因如下。',
