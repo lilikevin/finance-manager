@@ -105,11 +105,14 @@
 6. 信用卡還款的轉入帳戶必須是信用卡類型。
 7. 跨幣別時輸入匯率和兌換日期，再按「儲存紀錄」。
 8. 確認介面只建立一筆含兩個連結方向的轉帳；此筆不會計入收入、支出或現金流。
-9. 在「設定／同步」設定三位字母的總額本位幣，並按「儲存本位幣」。
-10. 輸入其他幣別記帳時，提供兌成本位幣的匯率；缺少匯率的紀錄會明確標示。
-11. 匯入紀錄後，按「更改分類」或「更改狀態」，並輸入變更原因。
-12. 配對紀錄時輸入原因；按「歷史紀錄」可查看原值、新值、原因和時間。
-13. 按「還原至先前值」並輸入原因可還原單項或整組配對。
+9. 在「設定／同步」的「總額本位幣」選單選擇幣別，例如 HKD，再按「儲存本位幣」。
+10. 快速記帳及收入／支出表單的日期會預設為今天；新增帳戶、記帳、週期支出、保險或估值時，幣別會預設為已選的本位幣。只有不同幣別才更改幣別。
+11. 輸入其他幣別記帳時，提供兌成本位幣的匯率；缺少匯率的紀錄會明確標示。
+12. 匯入紀錄後，按「更改分類」或「更改狀態」，並輸入變更原因。
+13. 配對紀錄時輸入原因；按「歷史紀錄」可查看原值、新值、原因和時間。
+14. 按「還原至先前值」並輸入原因可還原單項或整組配對。
+
+提示：任何新增對話框都可按「取消」或右上角「×」直接關閉；即使必填欄位未填完，也不會跳出輸入錯誤。
 
 ### 完整工作區備份及還原
 
@@ -235,11 +238,14 @@
 6. The destination of a credit-card repayment must be an account of type Credit card.
 7. For different currencies, enter the exchange rate and conversion date, then click “Save record”.
 8. Check that one record contains both linked directions; it is excluded from income, expense, and cash flow.
-9. In “Settings / Sync”, set a three-letter base currency and click “Save base currency”.
-10. For journal entries in other currencies, enter the rate to the base currency; missing rates are flagged.
-11. After import, click “Change category” or “Change status” and enter a reason.
-12. Enter a reason when matching; click “History” to see old value, new value, reason, and time.
-13. Click “Revert to previous value” and enter a reason to undo a field change or the complete linked match.
+9. In “Settings / Sync”, select a currency such as HKD from the “Base currency for totals” menu, then click “Save base currency”.
+10. Quick-entry and income/expense forms default the date to today. New account, journal, recurring, insurance, and valuation forms default their currency to the selected base currency; change it only if the record uses another currency.
+11. For journal entries in other currencies, enter the rate to the base currency; missing rates are flagged.
+12. After import, click “Change category” or “Change status” and enter a reason.
+13. Enter a reason when matching; click “History” to see old value, new value, reason, and time.
+14. Click “Revert to previous value” and enter a reason to undo a field change or the complete linked match.
+
+Tip: In any add-record dialog, click “Cancel” or the top-right “×” to close at any time. Required-field validation is skipped when closing.
 
 ### Full workspace backup and restore
 

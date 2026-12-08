@@ -226,23 +226,29 @@ The full standalone guide is [`SETUP_GOOGLE_SHEETS.md`](SETUP_GOOGLE_SHEETS.md).
 
 ### 繁體中文：本位幣和變更歷史
 
-1. 在「設定／同步」輸入三位英文字母幣別，例如 HKD，作為總額本位幣。
+1. 在「設定／同步」的「總額本位幣」選單，選擇本位幣，例如 HKD。
 2. 按「儲存本位幣」。
-3. 新增非本位幣的記帳時，在「匯率（兌成本位幣）」欄輸入換算率；未輸入的項目會標示尚需匯率，不會假裝已換算。
-4. 匯入後如要更改分類，按該筆的「更改分類」，輸入新分類及原因。
-5. 更改狀態或配對時，輸入原因後才會套用。
-6. 按「歷史紀錄」查看原值、新值、原因和時間。
-7. 按「還原至先前值」並輸入原因，可還原整組配對或該項變更；如紀錄再有變更，舊還原按鈕會停用。
+3. 快速記帳及收入／支出表單的日期會預設為今天；新增帳戶、記帳、週期支出、保險或估值時，幣別欄會預設為本位幣。只有不同幣別才更改幣別代碼。
+4. 記錄不同幣別的收支時，在「匯率（兌成本位幣）」欄輸入換算率；未輸入的項目會標示尚需匯率，不會假裝已換算。
+5. 匯入後如要更改分類，按該筆的「更改分類」，輸入新分類及原因。
+6. 更改狀態或配對時，輸入原因後才會套用。
+7. 按「歷史紀錄」查看原值、新值、原因和時間。
+8. 按「還原至先前值」並輸入原因，可還原整組配對或該項變更；如紀錄再有變更，舊還原按鈕會停用。
+
+提示：任何新增對話框都可按「取消」或右上角「×」直接關閉；即使必填欄位未填完，也不會跳出輸入錯誤。
 
 ### English: base currency and change history
 
-1. In “Settings / Sync”, enter a three-letter currency code such as HKD as the base currency.
+1. In “Settings / Sync”, choose a base currency such as HKD from the “Base currency for totals” menu.
 2. Click “Save base currency”.
-3. For a journal entry in another currency, enter its rate to the base currency; entries without a rate are flagged and are not silently converted.
-4. After import, click “Change category” on a record to enter a new category and reason.
-5. A reason is also required before changing a status or matching/pairing entries.
-6. Click “History” to see the old value, new value, reason, and time.
-7. Click “Revert to previous value” and enter a reason to undo the change or linked match as a group; an outdated revert button is disabled if the record has changed again.
+3. Quick-entry and income/expense forms default the date to today. New account, journal, recurring, insurance, and valuation forms default their currency to the selected base currency; change it only when the record uses another currency.
+4. For a journal entry in another currency, enter its rate to the base currency; entries without a rate are flagged and are not silently converted.
+5. After import, click “Change category” on a record to enter a new category and reason.
+6. A reason is also required before changing a status or matching/pairing entries.
+7. Click “History” to see the old value, new value, reason, and time.
+8. Click “Revert to previous value” and enter a reason to undo the change or linked match as a group; an outdated revert button is disabled if the record has changed again.
+
+Tip: In any add-record dialog, click “Cancel” or the top-right “×” to close at any time. Required-field validation is skipped when closing.
 
 ### 繁體中文：匯出完整備份及還原
 
