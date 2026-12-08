@@ -7,7 +7,7 @@ This public repository contains only app structure and instructions. It contains
 ## Features
 
 - **Overview and accounts:** Track account labels, types, currencies, and totals for deposits, credit cards, mortgages, insurance, investments, retirement accounts, and wallets. No account/card numbers are requested.
-- **Daily Journal:** Record date, currency, amount, channel, category/type, description, and reconciliation status. Statement matching uses **date + amount + channel** and does not create a second transaction. Unmatched statement lines remain separate.
+- **Daily Journal:** One-tap Quick entry opens a shorter form with today’s date and recent preferences filled in; optional category/description fields stay collapsed. Statement matching uses **date + amount + channel + currency** to avoid cross-currency errors and never creates a second transaction. “Match all” pairs each statement line at most once; unmatched lines remain separate.
 - **Income / Expense:** Review category totals grouped by currency; unlike currencies are never added together.
 - **Wallet de-duplication:** CSV imports skip repeated **date + amount** entries across accounts.
 - **Recurring Expenses:** Generate due entries on demand. A difference within 10% of the expected amount is auto-recorded. A difference above 10% requires explicit confirmation. The next due date advances after generation, and early generation is blocked.
@@ -15,7 +15,15 @@ This public repository contains only app structure and instructions. It contains
 - **Tax, Statements, and Points:** Track tax periods, statement dates, and credit-card point expiries.
 - **Monthly close:** Block an archive while the month has unreconciled journal or statement rows. Keep summary totals in the app and export details to CSV.
 - **Google Sheets copy:** In Settings / Sync, send all app records to matching tabs in the user's own Sheet. The app stays usable offline; a failed sync never clears localStorage.
+- **Accessibility and usability:** A persistent large-text toggle, higher-contrast text, larger touch targets, keyboard-visible focus, a skip link, and a wrapped mobile navigation without horizontal scrolling. The Overview shows current-month income and expense totals separately by currency.
 - **Language switch:** English / 繁體中文, including Settings / Sync.
+
+### 易用性功能（繁體中文）
+
+- **快速記帳：** 一按即可開啟精簡表單，自動填入今天日期及最近使用的偏好；分類和說明可在選填資料中展開。
+- **本月摘要：** 總覽會分別顯示本月收入與支出，並按幣別分組，不會混合不同幣別。
+- **批次對帳：** 「全部配對」會以日期、金額、渠道及相同幣別配對，每筆月結單明細只會使用一次。
+- **無障礙與長者易用性：** 可記住的大字模式、較高文字對比、較大的觸控按鈕、清晰鍵盤焦點、跳至主要內容連結，以及不需橫向捲動的手機版導覽。
 
 ## Run the app and privacy
 

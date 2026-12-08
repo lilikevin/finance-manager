@@ -6,6 +6,7 @@
   <title>Ledgerly — Personal Finance</title><link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#content-start">Skip to main content</a>
   <aside class="sidebar">
     <a class="brand" href="#overview" aria-label="Ledgerly home"><span class="brand-mark">L</span><span>ledgerly<small>PERSONAL FINANCE</small></span></a>
     <div class="nav-label">WORKSPACE</div>
@@ -16,7 +17,7 @@
       <button class="nav-item" data-view="income"><span>↗</span>Income / Expense</button>
     </nav>
     <div class="nav-label more-label">MANAGE</div>
-    <button class="nav-item more-toggle" id="more-toggle" aria-expanded="false"><span>⋯</span>More <span class="chevron">⌄</span></button>
+    <button class="nav-item more-toggle" id="more-toggle" aria-expanded="false" aria-controls="more-nav"><span>⋯</span>More <span class="chevron">⌄</span></button>
     <nav id="more-nav" class="hidden" aria-label="More modules">
       <button class="nav-item sub-item" data-view="insurance">Insurance</button><button class="nav-item sub-item" data-view="tax">Tax</button>
       <button class="nav-item sub-item" data-view="valuation">Valuation</button><button class="nav-item sub-item" data-view="statements">Statements</button>
@@ -24,14 +25,14 @@
     </nav>
     <div class="sidebar-foot"><span class="privacy-dot"></span>Private by design<br><small>Data stays in this browser</small></div>
   </aside>
-  <main class="main">
-    <header class="topbar"><div><div class="eyebrow">PERSONAL FINANCE</div><h1 id="page-title">Overview</h1></div><div class="top-actions"><button class="language-btn" id="language-toggle" type="button" aria-label="Switch language">繁體中文</button><span class="local-badge"><i></i>Local workspace</span><button class="icon-btn" id="settings-button" type="button" title="Settings" aria-label="Settings">⚙</button></div></header>
+  <main class="main" id="content-start" tabindex="-1">
+    <header class="topbar"><div><div class="eyebrow">PERSONAL FINANCE</div><h1 id="page-title" tabindex="-1">Overview</h1></div><div class="top-actions"><button class="btn primary quick-entry" id="quick-entry-button" type="button"><span aria-hidden="true">＋</span>Quick entry</button><button class="icon-btn a11y-toggle" id="font-size-toggle" type="button" aria-label="Enable large text" aria-pressed="false" title="Enable large text">A+</button><button class="language-btn" id="language-toggle" type="button" aria-label="Switch language">繁體中文</button><span class="local-badge"><i></i>Local workspace</span><button class="icon-btn" id="settings-button" type="button" title="Settings" aria-label="Settings">⚙</button></div></header>
     <section id="content" aria-live="polite"></section>
     <footer>Ledgerly · A reusable finance workspace <span>All data is stored locally in this browser.</span></footer>
   </main>
   <div id="toast" role="status" class="toast"></div>
   <dialog id="form-dialog"><form method="dialog" id="data-form"><div class="dialog-head"><h2 id="dialog-title">Add record</h2><button class="icon-btn" value="cancel" aria-label="Close">×</button></div><div id="form-fields" class="form-fields"></div><div class="dialog-actions"><button class="btn secondary" value="cancel">Cancel</button><button class="btn primary" id="form-save" value="default">Save record</button></div></form></dialog>
-  <script src="i18n.js?v=20261208-sync"></script>
-  <script src="app.js?v=20261208-sync"></script>
+  <script src="i18n.js?v=20261208-ux3"></script>
+  <script src="app.js?v=20261208-ux3"></script>
 </body>
 </html>
