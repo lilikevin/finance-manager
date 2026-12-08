@@ -14,6 +14,7 @@
       <button class="nav-item active" data-view="overview"><span>▦</span>Overview</button>
       <button class="nav-item" data-view="accounts"><span>▤</span>Accounts</button>
       <button class="nav-item" data-view="journal"><span>▧</span>Daily Journal</button>
+      <button class="nav-item" data-view="transfers"><span>⇄</span>Transfers</button>
       <button class="nav-item" data-view="income"><span>↗</span>Income / Expense</button>
     </nav>
     <div class="nav-label more-label">MANAGE</div>
@@ -28,11 +29,13 @@
   <main class="main" id="content-start" tabindex="-1">
     <header class="topbar"><div><div class="eyebrow">PERSONAL FINANCE</div><h1 id="page-title" tabindex="-1">Overview</h1></div><div class="top-actions"><button class="btn primary quick-entry" id="quick-entry-button" type="button"><span aria-hidden="true">＋</span>Quick entry</button><button class="icon-btn a11y-toggle" id="font-size-toggle" type="button" aria-label="Enable large text" aria-pressed="false" title="Enable large text">A+</button><button class="language-btn" id="language-toggle" type="button" aria-label="Switch language">繁體中文</button><span class="local-badge"><i></i>Local workspace</span><button class="icon-btn" id="settings-button" type="button" title="Settings" aria-label="Settings">⚙</button></div></header>
     <section id="content" aria-live="polite"></section>
-    <footer>Ledgerly · A reusable finance workspace <span>All data is stored locally in this browser.</span></footer>
+  <footer>Ledgerly · A reusable finance workspace <span>All data is stored locally in this browser.</span></footer>
   </main>
   <div id="toast" role="status" class="toast"></div>
   <dialog id="form-dialog"><form method="dialog" id="data-form"><div class="dialog-head"><h2 id="dialog-title">Add record</h2><button class="icon-btn" value="cancel" aria-label="Close">×</button></div><div id="form-fields" class="form-fields"></div><div class="dialog-actions"><button class="btn secondary" value="cancel">Cancel</button><button class="btn primary" id="form-save" value="default">Save record</button></div></form></dialog>
-  <script src="i18n.js?v=20261208-ux3"></script>
-  <script src="app.js?v=20261208-ux3"></script>
+  <dialog id="sync-dialog" class="sync-dialog" aria-labelledby="sync-dialog-title"><div class="sync-dialog-head"><h2 id="sync-dialog-title">Review Sheet overwrite</h2><button class="icon-btn" type="button" data-sync-cancel aria-label="Close">×</button></div><div id="sync-dialog-body" class="sync-dialog-body"></div><div id="sync-dialog-actions" class="sync-dialog-actions"></div></dialog>
+  <dialog id="history-dialog" class="sync-dialog" aria-labelledby="history-dialog-title"><div class="sync-dialog-head"><h2 id="history-dialog-title">Change history</h2><button class="icon-btn" type="button" onclick="document.getElementById('history-dialog').close()" aria-label="Close">×</button></div><div id="history-dialog-body" class="sync-dialog-body"></div></dialog>
+  <script src="i18n.js?v=20261208-workspace-2"></script>
+  <script src="app.js?v=20261208-workspace-2"></script>
 </body>
 </html>

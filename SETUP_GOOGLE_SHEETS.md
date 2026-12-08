@@ -26,7 +26,7 @@
 16. 在 Google 權限畫面選擇擁有這份試算表的帳戶。
 17. 在權限畫面按「允許」，讓程式建立及更新你自己的試算表分頁。
 18. 回到試算表視窗。
-19. 確認已出現 `accounts`、`journal`、`statements`、`statementLines`、`recurring`、`policies`、`tax`、`valuations`、`points` 和 `archives` 分頁。
+19. 確認已出現 `accounts`、`journal`、`transfers`、`statements`、`statementLines`、`recurring`、`policies`、`tax`、`valuations`、`points`、`archives`、`sourceChecks`、`changeLog` 分頁。
 20. 回到 Apps Script 編輯器右上角按「部署」。
 21. 在選單按「新增部署作業」。
 22. 在「選取類型」旁按齒輪圖示。
@@ -44,8 +44,14 @@
 34. 按右上角齒輪進入「設定／同步」。
 35. 把完整網址貼到「Apps Script 網頁應用程式網址」欄。
 36. 按「立即同步」。
-37. 等待狀態列顯示「同步完成」。
-38. 確認狀態列顯示最後同步時間和同步筆數。
+37. 閱讀預覽表，逐一查看所有 app 管理分頁的試算表現有列數和即將寫入列數。
+38. 按「匯出備份」。
+39. 把下載的 JSON 備份檔保存在安全位置。
+40. 確認畫面顯示「備份已匯出」。
+41. 按「繼續至最後確認」。
+42. 再次閱讀最後確認畫面中的分頁名稱和兩組列數。
+43. 只有在你確定要取代這些分頁時，按「我已匯出備份 — 覆寫這些分頁並立即同步」。
+44. 確認狀態列顯示同步完成、最後同步時間和同步筆數。
 
 ### 之後同步或解除連線
 
@@ -58,13 +64,73 @@
 
 「解除連線」只移除此瀏覽器儲存的網址，不會刪除瀏覽器內資料，也不會刪除試算表內容。每次同步會用瀏覽器內的完整資料取代 app 管理分頁的列；同步前請確認瀏覽器內是你要保留的版本。 / “Disconnect” only removes the saved URL from this browser. It does not delete browser records or Sheet contents. Each sync replaces the rows in app-managed tabs with the full browser snapshot. Before syncing, make sure the browser has the version you want to keep.
 
+### 月結前檢查每個來源
+
+1. 在 Ledgerly 開啟「收支」。
+2. 在「月結來源清單」選擇結算月份。
+3. 逐一查看預期來源，狀態會顯示「已匯入」、「缺少」或「已排除」。
+4. 如要匯入月結單，按該帳戶列的「匯入月結單 CSV」。
+5. 選擇屬於該月份的 CSV 檔；CSV 必須包含 `date`、`amount` 和 `currency` 欄。
+6. 確認匯入有效資料後，該來源會顯示「已匯入」。
+7. 如某帳戶當月沒有月結單，按「本月排除帳戶」。
+8. 輸入排除原因；留空不能排除，原因會顯示在月結清單。
+9. 確認清單沒有「缺少」來源，並完成所有未對帳紀錄。
+10. 按「匯出完整工作區備份」，並保存 JSON 檔。
+11. 按「封存本月」；如仍有缺少、未對帳項目或未匯出備份，按鈕會被停用。
+12. 查看封存後的來源狀態快照；已封存月份的來源清單不會再修改。
+
+### 每次同步：預覽、匯出備份、最後確認
+
+1. 在 Ledgerly 開啟「設定／同步」。
+2. 按「立即同步」。
+3. 閱讀只讀預覽中的所有分頁名稱、試算表現有列數和即將寫入列數。
+4. 按「匯出備份」。
+5. 把下載的 JSON 檔保存到安全位置。
+6. 等候畫面顯示備份已匯出。
+7. 按「繼續至最後確認」。
+8. 再次逐一核對所有分頁及兩組列數。
+9. 如不想繼續，按「取消 — 不要同步」。
+10. 只有確認備份安全、而且同意覆寫後，才按「我已匯出備份 — 覆寫這些分頁並立即同步」。
+11. 等待狀態列顯示完成時間和同步筆數。
+12. 如試算表在預覽後被修改，重新開始同步並重新查看列數；舊預覽不會覆寫。
+13. 如同步失敗，本機瀏覽器資料不會被清除；先修正問題，再重新預覽。
+
+### 轉帳、匯率與變更紀錄
+
+1. 在 Ledgerly「帳戶」新增轉帳涉及的兩個帳戶，並設定幣別。
+2. 開啟「轉帳」。
+3. 按「新增轉帳」。
+4. 選擇「內部轉帳」或「信用卡還款」。
+5. 選擇轉出帳戶和轉入帳戶，輸入兩邊的金額。
+6. 信用卡還款的轉入帳戶必須是信用卡類型。
+7. 跨幣別時輸入匯率和兌換日期，再按「儲存紀錄」。
+8. 確認介面只建立一筆含兩個連結方向的轉帳；此筆不會計入收入、支出或現金流。
+9. 在「設定／同步」設定三位字母的總額本位幣，並按「儲存本位幣」。
+10. 輸入其他幣別記帳時，提供兌成本位幣的匯率；缺少匯率的紀錄會明確標示。
+11. 匯入紀錄後，按「更改分類」或「更改狀態」，並輸入變更原因。
+12. 配對紀錄時輸入原因；按「歷史紀錄」可查看原值、新值、原因和時間。
+13. 按「還原至先前值」並輸入原因可還原單項或整組配對。
+
+### 完整工作區備份及還原
+
+1. 月結前，在月結清單按「匯出完整工作區備份」。
+2. 將下載的 JSON 檔存放在安全位置；匯出前月結按鈕不會啟用。
+3. 每次同步時，在預覽畫面按「匯出備份」；檔案包括本機工作區和試算表現有資料。
+4. 備份包括帳戶、記帳、轉帳、月結單、週期支出、保險、稅務、估值、設定及變更歷史。
+5. 由於備份可能含私人 Apps Script 網址和金鑰，請勿分享或放到 GitHub。
+6. 要還原時，開啟「設定／同步」。
+7. 在「從快照還原」選擇之前下載的 JSON 檔。
+8. 確認要取代此瀏覽器內的工作區資料。
+9. 檢查還原結果；還原只改本機，不會自動改動 Google 試算表。
+10. 如要將還原的資料同步到試算表，重新按「立即同步」，檢查預覽，匯出備份，再完成最後覆寫確認。
+
 ### 常見問題
 
 - **網址貼錯或不完整：**請重新從 Apps Script 的「部署」畫面複製以 `/exec` 結尾的網址，並確認最後有 `?fmkey=` 和你自己的私人金鑰。不要使用測試網址 `/dev`。
 - **沒有回覆或顯示無法存取：**在 Apps Script 按「部署」>「管理部署作業」，確認部署類型是「網頁應用程式」，「誰可以存取」是「任何人」，而且「以誰的身分執行」是「我」。
 - **公司／學校帳戶沒有「任何人」選項：**帳戶管理員可能禁止公開網頁應用程式。請改用你個人 Google 帳戶建立自己的試算表和 Apps Script。
-- **試算表分頁遭更名：**請把分頁名稱改回完全相同的英文名稱：`accounts`、`journal`、`statements`、`statementLines`、`recurring`、`policies`、`tax`、`valuations`、`points`、`archives`。大小寫也必須一致。
-- **修改 Apps Script 後仍在執行舊版：**按「部署」>「管理部署作業」，選擇目前部署並按編輯圖示，版本選「新版本」，再按「部署」。
+- **試算表分頁遭更名：**請把分頁名稱改回完全相同的英文名稱：`accounts`、`journal`、`transfers`、`statements`、`statementLines`、`recurring`、`policies`、`tax`、`valuations`、`points`、`archives`、`sourceChecks`、`changeLog`。大小寫也必須一致。
+- **修改 Apps Script 後仍在執行舊版：**按「部署」>「管理部署作業」，更新 `Code.gs` 後，先選 `setupFinanceManager` 並按「執行」確認建立 `sourceChecks`、`changeLog` 分頁。然後選擇目前部署並按編輯圖示，版本選「新版本」，再按「部署」。
 - **私人金鑰遺失或外洩：**在 `Code.gs` 換一個新的私人金鑰、儲存並重新部署新版本，再在 app 貼上新的網址。只按「解除連線」不會令外洩的金鑰失效。
 - **同步失敗：**app 會保留本機資料。先不要清除瀏覽器資料；修正網址或分頁名稱後再試一次。
 
@@ -90,7 +156,7 @@
 16. On Google's permission screen, choose the account that owns your spreadsheet.
 17. Click “Allow” so the script can create and update tabs in your Sheet.
 18. Return to the spreadsheet window.
-19. Check that these tabs appeared: `accounts`, `journal`, `statements`, `statementLines`, `recurring`, `policies`, `tax`, `valuations`, `points`, and `archives`.
+19. Check that these tabs appeared: `accounts`, `journal`, `transfers`, `statements`, `statementLines`, `recurring`, `policies`, `tax`, `valuations`, `points`, `archives`, `sourceChecks`, and `changeLog`.
 20. Return to the Apps Script editor and click “Deploy” at the top right.
 21. Click “New deployment” in the menu.
 22. Click the gear icon beside “Select type”.
@@ -108,8 +174,14 @@
 34. Click the gear icon at the top right to open “Settings / Sync”.
 35. Paste the complete URL into “Apps Script Web App URL”.
 36. Click “Sync now”.
-37. Wait for the status line to show “Sync completed”.
-38. Check that the status line shows the last sync time and record count.
+37. Read the preview table and check every app-managed tab’s current Sheet row count and the number of rows to be written.
+38. Click “Export backup”.
+39. Save the downloaded JSON backup file somewhere safe.
+40. Check that the screen says “Backup exported”.
+41. Click “Continue to final confirmation”.
+42. Read the tab names and both row counts again on the final confirmation screen.
+43. Only if you want to replace those tabs, click “I exported the backup — overwrite these tabs and sync now”.
+44. Check that the status line shows sync completion, the last sync time, and record count.
 
 ### Sync later or disconnect
 
@@ -122,13 +194,73 @@
 
 “Disconnect” only removes the URL saved in this browser. It does not delete browser records or Sheet contents. Each sync replaces the rows in app-managed tabs with the full browser snapshot. Before syncing, make sure the browser has the version you want to keep.
 
+### Check every source before monthly close
+
+1. Open “Income / Expense” in Ledgerly.
+2. Choose the month in “Monthly close source checklist”.
+3. Review every expected source; its status is Imported, Missing, or Excluded.
+4. To import a statement, click “Import statement CSV” on that account row.
+5. Choose a CSV for that month; it must have `date`, `amount`, and `currency` columns.
+6. Check that a successful import changes that source to Imported.
+7. If an account has no statement that month, click “Exclude account this month”.
+8. Enter a reason; a blank reason is rejected and the saved reason appears in the checklist.
+9. Check that no source is Missing and resolve all unreconciled entries.
+10. Click “Export full workspace backup” and save the JSON file.
+11. Click “Close and archive month”; the button is disabled while a source is missing, an entry is unreconciled, or no backup has been exported.
+12. Review the source-status snapshot saved with the archive; a closed month’s checklist is frozen.
+
+### Before each sync: preview, export a backup, confirm
+
+1. Open “Settings / Sync” in Ledgerly.
+2. Click “Sync now”.
+3. Read the read-only preview: every tab name, its current Sheet row count, and the number of rows to be written.
+4. Click “Export backup”.
+5. Save the downloaded JSON file somewhere safe.
+6. Wait until the screen says the backup was exported.
+7. Click “Continue to final confirmation”.
+8. Check every tab name and both row counts again.
+9. If you do not want to continue, click “Cancel — do not sync”.
+10. Only after confirming the backup is safe and you agree to overwrite, click “I exported the backup — overwrite these tabs and sync now”.
+11. Wait for the status line to show the completion time and record count.
+12. If the Sheet changed after preview, start again and review the new counts; the stale preview will not overwrite it.
+13. If sync fails, local browser data is not cleared; fix the problem and preview again.
+
+### Transfers, exchange rates, and change history
+
+1. In Ledgerly “Accounts”, add both accounts involved and set their currencies.
+2. Open “Transfers”.
+3. Click “Add transfer”.
+4. Choose “Internal transfer” or “Credit card repayment”.
+5. Choose the from and to accounts and enter both amounts.
+6. The destination of a credit-card repayment must be an account of type Credit card.
+7. For different currencies, enter the exchange rate and conversion date, then click “Save record”.
+8. Check that one record contains both linked directions; it is excluded from income, expense, and cash flow.
+9. In “Settings / Sync”, set a three-letter base currency and click “Save base currency”.
+10. For journal entries in other currencies, enter the rate to the base currency; missing rates are flagged.
+11. After import, click “Change category” or “Change status” and enter a reason.
+12. Enter a reason when matching; click “History” to see old value, new value, reason, and time.
+13. Click “Revert to previous value” and enter a reason to undo a field change or the complete linked match.
+
+### Full workspace backup and restore
+
+1. Before monthly close, click “Export full workspace backup” in the close checklist.
+2. Save the downloaded JSON file somewhere safe; the close button is unavailable until export.
+3. Before each sync, click “Export backup” in the preview; it includes the browser workspace and existing Sheet data.
+4. The backup includes accounts, journal, transfers, statements, recurring expenses, insurance, tax, valuations, settings, and change history.
+5. The file may contain your private Apps Script URL and key; never share it or put it on GitHub.
+6. To restore, open “Settings / Sync”.
+7. Choose the downloaded JSON file under “Restore from snapshot”.
+8. Confirm replacing the workspace in this browser.
+9. Check the restored data; restore changes only local data and does not write to Google Sheets.
+10. To update the Sheet with restored data, click “Sync now”, review the preview, export a backup, then complete the final overwrite confirmation.
+
 ### Common problems
 
 - **Wrong or incomplete URL:** Copy the URL again from the Apps Script “Deploy” screen. It must end in `/exec` and include `?fmkey=` followed by your private key. Do not use the test URL ending in `/dev`.
 - **No reply or access denied:** In Apps Script, click “Deploy” > “Manage deployments”. Check that the type is “Web app”, “Who has access” is “Anyone”, and “Execute as” is “Me”.
 - **“Anyone” is not available:** Your work or school account administrator may block public web apps. Use your own personal Google account to create your spreadsheet and Apps Script.
-- **A Sheet tab was renamed:** Rename it back to the exact names: `accounts`, `journal`, `statements`, `statementLines`, `recurring`, `policies`, `tax`, `valuations`, `points`, and `archives`. Capitalization must match.
-- **Code changes do not appear:** Click “Deploy” > “Manage deployments”, select the current deployment, click its edit icon, choose “New version”, and click “Deploy”.
+- **A Sheet tab was renamed:** Rename it back to the exact names: `accounts`, `journal`, `transfers`, `statements`, `statementLines`, `recurring`, `policies`, `tax`, `valuations`, `points`, `archives`, `sourceChecks`, and `changeLog`. Capitalization must match.
+- **Code changes do not appear:** Click “Deploy” > “Manage deployments”, select the current deployment, click its edit icon, update `Code.gs`, select `setupFinanceManager` and click “Run” to create the `transfers`, `sourceChecks`, and `changeLog` tabs, then edit the current deployment, choose “New version”, and click “Deploy”.
 - **Private key lost or exposed:** Replace the key in `Code.gs`, save, and deploy a new version. Then paste the new URL in the app. “Disconnect” alone does not invalidate an exposed key.
 - **A sync fails:** The app keeps its local records. Do not clear browser data; fix the URL or tab names and try again.
 

@@ -6,8 +6,8 @@
  */
 const ACCESS_KEY = 'REPLACE_WITH_YOUR_OWN_RANDOM_KEY_AT_LEAST_32_CHARACTERS';
 const REQUIRED_TABS = [
-  'accounts', 'journal', 'statements', 'statementLines', 'recurring',
-  'policies', 'tax', 'valuations', 'points', 'archives'
+  'accounts', 'journal', 'transfers', 'statements', 'statementLines', 'recurring',
+  'policies', 'tax', 'valuations', 'points', 'archives', 'sourceChecks', 'changeLog'
 ];
 const SPREADSHEET_ID_PROPERTY = 'LEDGERLY_SPREADSHEET_ID';
 
@@ -22,7 +22,7 @@ function setupFinanceManager() {
     if (!sheet) sheet = spreadsheet.insertSheet(name);
     if (sheet.getLastRow() === 0) sheet.getRange(1, 1, 1, 2).setValues([['record_id', 'record_json']]);
   });
-  return 'Ready. Created or checked all Ledgerly tabs.';
+  return 'Ready. Created or checked all Ledgerly tabs, including sourceChecks and changeLog.';
 }
 
 /** Web app bridge page. The private key is required in the URL as ?fmkey=... */
@@ -36,14 +36,23 @@ function doGet(e) {
     '<p id="message">Ledgerly bridge is ready.</p><script>' +
     'const fmKey=' + safeKey + ';' +
     'function send(data){window.top.postMessage(data,"*");}' +
+    'function result(type,nonce,value,error){const m={type:type,nonce:nonce};if(error)m.error=String(error&&error.message||error);else m.result=value;send(m);}' +
     'window.addEventListener("message",function(event){' +
       'if(event.source!==window.parent)return;' +
       'const msg=event.data||{};' +
-      'if(msg.type!=="LEDGERLY_SYNC_REQUEST"||typeof msg.nonce!=="string"||!msg.payload)return;' +
-      'document.getElementById("message").textContent="Syncing to your Sheet…";' +
-      'google.script.run.withSuccessHandler(function(result){send({type:"LEDGERLY_SYNC_RESULT",nonce:msg.nonce,result:result});})' +
-        '.withFailureHandler(function(error){send({type:"LEDGERLY_SYNC_RESULT",nonce:msg.nonce,error:String(error&&error.message||error)});})' +
-        '.syncFinanceManager(msg.payload,fmKey);' +
+      'if(typeof msg.nonce!=="string")return;' +
+      'if(msg.type==="LEDGERLY_PREVIEW_REQUEST"){' +
+        'document.getElementById("message").textContent="Checking Sheet row counts…";' +
+        'google.script.run.withSuccessHandler(function(value){result("LEDGERLY_PREVIEW_RESULT",msg.nonce,value);}).withFailureHandler(function(error){result("LEDGERLY_PREVIEW_RESULT",msg.nonce,null,error);}).previewFinanceManager(msg.writeCounts,fmKey);return;' +
+      '}' +
+      'if(msg.type==="LEDGERLY_BACKUP_REQUEST"){' +
+        'document.getElementById("message").textContent="Preparing backup…";' +
+        'google.script.run.withSuccessHandler(function(value){result("LEDGERLY_BACKUP_RESULT",msg.nonce,value);}).withFailureHandler(function(error){result("LEDGERLY_BACKUP_RESULT",msg.nonce,null,error);}).backupFinanceManager(msg.expectedSheetCounts,msg.expectedSignatures,fmKey);return;' +
+      '}' +
+      'if(msg.type==="LEDGERLY_SYNC_REQUEST"&&msg.payload){' +
+        'document.getElementById("message").textContent="Writing to your Sheet…";' +
+        'google.script.run.withSuccessHandler(function(value){result("LEDGERLY_SYNC_RESULT",msg.nonce,value);}).withFailureHandler(function(error){result("LEDGERLY_SYNC_RESULT",msg.nonce,null,error);}).syncFinanceManager(msg.payload,fmKey,msg.expectedSheetCounts,msg.expectedSignatures);' +
+      '}' +
     '});' +
     'function announce(){send({type:"LEDGERLY_BRIDGE_READY"});}' +
     'announce();setInterval(announce,1000);' +
@@ -51,39 +60,118 @@ function doGet(e) {
   return HtmlService.createHtmlOutput(html).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
-/** Replace the contents of each app-managed tab with the browser snapshot. */
-function syncFinanceManager(payload, suppliedKey) {
+/** Read-only preview: only numeric counts are sent from the browser. */
+function previewFinanceManager(writeCounts, suppliedKey) {
   if (!isAuthorized_(String(suppliedKey || ''))) throw new Error('The private key did not match. Check your Web app URL.');
-  if (!payload || typeof payload !== 'object') throw new Error('The app sent an unreadable data snapshot.');
+  if (!writeCounts || typeof writeCounts !== 'object') throw new Error('The app did not send tab row counts.');
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const props = PropertiesService.getScriptProperties();
-    const spreadsheetId = props.getProperty(SPREADSHEET_ID_PROPERTY);
-    if (!spreadsheetId) throw new Error('The Sheet has not been set up yet. Open Extensions > Apps Script and run setupFinanceManager.');
-    const spreadsheet = SpreadsheetApp.openById(spreadsheetId);
-    const missing = REQUIRED_TABS.filter(function(name) { return !spreadsheet.getSheetByName(name); });
-    if (missing.length) throw new Error('These Sheet tabs are missing or renamed: ' + missing.join(', ') + '. Rename them back exactly, then sync again.');
-
-    let total = 0;
-    let previousRecords = 0;
-    const counts = {};
+    const spreadsheet = openManagedSpreadsheet_();
+    const tabs = [];
+    const signatures = {};
     REQUIRED_TABS.forEach(function(name) {
-      const records = Array.isArray(payload[name]) ? payload[name] : [];
-      const sheet = spreadsheet.getSheetByName(name);
-      const currentRows = sheet.getDataRange().getValues();
-      previousRecords += Math.max(0, currentRows.length - 1);
-      writeRecords_(sheet, records);
-      counts[name] = records.length;
-      total += records.length;
+      const writeRows = Number(writeCounts[name]);
+      if (!Number.isInteger(writeRows) || writeRows < 0) throw new Error('The app sent an invalid row count for tab "' + name + '".');
+      const snapshot = sheetSnapshot_(spreadsheet.getSheetByName(name));
+      tabs.push({ name: name, sheetRows: snapshot.rowCount, writeRows: writeRows });
+      signatures[name] = snapshot.signature;
     });
-    SpreadsheetApp.flush();
-    return { ok: true, recordsSynced: total, previousRecords: previousRecords, counts: counts, syncedAt: new Date().toISOString() };
+    return { ok: true, tabs: tabs, sheetSignatures: signatures, checkedAt: new Date().toISOString() };
   } catch (error) {
     throw new Error(plainError_(error));
   } finally {
     lock.releaseLock();
   }
+}
+
+/** Export a backup of every current app-managed Sheet tab before any overwrite. */
+function backupFinanceManager(expectedSheetCounts, expectedSignatures, suppliedKey) {
+  if (!isAuthorized_(String(suppliedKey || ''))) throw new Error('The private key did not match. Check your Web app URL.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const spreadsheet = openManagedSpreadsheet_();
+    const snapshots = verifyPreviewSnapshot_(spreadsheet, expectedSheetCounts, expectedSignatures);
+    const tabs = {};
+    const counts = {};
+    REQUIRED_TABS.forEach(function(name) {
+      tabs[name] = { values: snapshots[name].values, formulas: snapshots[name].formulas };
+      counts[name] = snapshots[name].rowCount;
+    });
+    return { ok: true, tabs: tabs, counts: counts, backedUpAt: new Date().toISOString() };
+  } catch (error) {
+    throw new Error(plainError_(error));
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Write only after a fresh preview, a downloaded backup, and the app's final confirmation. */
+function syncFinanceManager(payload, suppliedKey, expectedSheetCounts, expectedSignatures) {
+  if (!isAuthorized_(String(suppliedKey || ''))) throw new Error('The private key did not match. Check your Web app URL.');
+  if (!payload || typeof payload !== 'object') throw new Error('The app sent an unreadable data snapshot.');
+  const invalidTabs = REQUIRED_TABS.filter(function(name) { return !Array.isArray(payload[name]); });
+  if (invalidTabs.length) throw new Error('The app snapshot is incomplete for these tabs: ' + invalidTabs.join(', ') + '. Nothing was written.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const spreadsheet = openManagedSpreadsheet_();
+    const snapshots = verifyPreviewSnapshot_(spreadsheet, expectedSheetCounts, expectedSignatures);
+    let total = 0;
+    let previousRecords = 0;
+    const counts = {};
+    const previousCounts = {};
+    REQUIRED_TABS.forEach(function(name) {
+      const records = Array.isArray(payload[name]) ? payload[name] : [];
+      const sheet = spreadsheet.getSheetByName(name);
+      previousCounts[name] = snapshots[name].rowCount;
+      previousRecords += snapshots[name].rowCount;
+      writeRecords_(sheet, records);
+      counts[name] = records.length;
+      total += records.length;
+    });
+    SpreadsheetApp.flush();
+    return { ok: true, recordsSynced: total, previousRecords: previousRecords, previousCounts: previousCounts, counts: counts, syncedAt: new Date().toISOString() };
+  } catch (error) {
+    throw new Error(plainError_(error));
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function openManagedSpreadsheet_() {
+  const props = PropertiesService.getScriptProperties();
+  const spreadsheetId = props.getProperty(SPREADSHEET_ID_PROPERTY);
+  if (!spreadsheetId) throw new Error('The Sheet has not been set up yet. Open Extensions > Apps Script and run setupFinanceManager.');
+  const spreadsheet = SpreadsheetApp.openById(spreadsheetId);
+  const missing = REQUIRED_TABS.filter(function(name) { return !spreadsheet.getSheetByName(name); });
+  if (missing.length) throw new Error('These Sheet tabs are missing or renamed: ' + missing.join(', ') + '. Rename them back exactly, then sync again.');
+  return spreadsheet;
+}
+
+function sheetSnapshot_(sheet) {
+  const range = sheet.getDataRange();
+  const values = range.getDisplayValues();
+  const formulas = range.getFormulas();
+  const fingerprint = JSON.stringify({ values: values, formulas: formulas });
+  const signature = Utilities.base64Encode(Utilities.computeHmacSha256Signature(fingerprint, ACCESS_KEY, Utilities.Charset.UTF_8));
+  return { rowCount: Math.max(0, sheet.getLastRow() - 1), values: values, formulas: formulas, signature: signature };
+}
+
+function verifyPreviewSnapshot_(spreadsheet, expectedCounts, expectedSignatures) {
+  if (!expectedCounts || typeof expectedCounts !== 'object' || !expectedSignatures || typeof expectedSignatures !== 'object') {
+    throw new Error('The Sheet changed after preview or the preview details are missing. Start Sync again to review the new counts.');
+  }
+  const snapshots = {};
+  REQUIRED_TABS.forEach(function(name) {
+    const snapshot = sheetSnapshot_(spreadsheet.getSheetByName(name));
+    if (Number(expectedCounts[name]) !== snapshot.rowCount || String(expectedSignatures[name] || '') !== snapshot.signature) {
+      throw new Error('The Sheet changed after preview. Start Sync again to review the new counts.');
+    }
+    snapshots[name] = snapshot;
+  });
+  return snapshots;
 }
 
 function writeRecords_(sheet, records) {
