@@ -1,36 +1,69 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="A reusable, privacy-first personal finance management workspace with no seeded financial data.">
-  <title>Ledgerly — Personal Finance</title><link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A privacy-first personal finance workspace. Your records stay in this browser.">
+  <meta name="theme-color" content="#162331">
+  <title>Ledgerly — Personal Finance</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <aside class="sidebar">
-    <a class="brand" href="#overview" aria-label="Ledgerly home"><span class="brand-mark">L</span><span>ledgerly<small>PERSONAL FINANCE</small></span></a>
-    <div class="nav-label">WORKSPACE</div>
-    <nav id="primary-nav" aria-label="Primary navigation">
-      <button class="nav-item active" data-view="overview"><span>▦</span>Overview</button>
-      <button class="nav-item" data-view="accounts"><span>▤</span>Accounts</button>
-      <button class="nav-item" data-view="journal"><span>▧</span>Daily Journal</button>
-      <button class="nav-item" data-view="income"><span>↗</span>Income / Expense</button>
-    </nav>
-    <div class="nav-label more-label">MANAGE</div>
-    <button class="nav-item more-toggle" id="more-toggle" aria-expanded="false"><span>⋯</span>More <span class="chevron">⌄</span></button>
-    <nav id="more-nav" class="hidden" aria-label="More modules">
-      <button class="nav-item sub-item" data-view="insurance">Insurance</button><button class="nav-item sub-item" data-view="tax">Tax</button>
-      <button class="nav-item sub-item" data-view="valuation">Valuation</button><button class="nav-item sub-item" data-view="statements">Statements</button>
-      <button class="nav-item sub-item" data-view="recurring">Recurring Expenses</button>
-    </nav>
-    <div class="sidebar-foot"><span class="privacy-dot"></span>Private by design<br><small>Data stays in this browser</small></div>
-  </aside>
-  <main class="main">
-    <header class="topbar"><div><div class="eyebrow">PERSONAL FINANCE</div><h1 id="page-title">Overview</h1></div><div class="top-actions"><button class="language-btn" id="language-toggle" type="button" aria-label="Switch language">繁體中文</button><span class="local-badge"><i></i>Local workspace</span><button class="icon-btn" title="Settings" aria-label="Settings">⚙</button></div></header>
-    <section id="content" aria-live="polite"></section>
-    <footer>Ledgerly · A reusable finance workspace <span>All data is stored locally in this browser.</span></footer>
-  </main>
-  <div id="toast" role="status" class="toast"></div>
-  <dialog id="form-dialog"><form method="dialog" id="data-form"><div class="dialog-head"><h2 id="dialog-title">Add record</h2><button class="icon-btn" value="cancel" aria-label="Close">×</button></div><div id="form-fields" class="form-fields"></div><div class="dialog-actions"><button class="btn secondary" value="cancel">Cancel</button><button class="btn primary" id="form-save" value="default">Save record</button></div></form></dialog>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Workspace navigation">
+      <a class="brand" href="#overview" aria-label="Ledgerly home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M8 7v18h16M8 17h11M8 11h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="brand-name">ledgerly<small>PERSONAL FINANCE</small></span>
+      </a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav id="primary-nav" class="nav-stack" aria-label="Primary navigation">
+        <button class="nav-item active" type="button" data-view="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Overview</span></button>
+        <button class="nav-item" type="button" data-view="accounts"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h3"/></svg><span>Accounts</span></button>
+        <button class="nav-item" type="button" data-view="journal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12a2 2 0 0 1 2 2v13H8a3 3 0 0 1-3-3v-12a2 2 0 0 1 1-1.7Z"/><path d="M5 16.5a3 3 0 0 1 3-3h12M9 8h7M9 11h5"/></svg><span>Daily Journal</span></button>
+        <button class="nav-item" type="button" data-view="income"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M6.5 16V11M12 16V6M17.5 16V9"/><path d="m5.5 8 5-3 5 2 4-3"/></svg><span>Income / Expense</span></button>
+      </nav>
+      <div class="nav-label manage-label">MANAGE</div>
+      <button class="nav-item more-toggle" id="more-toggle" type="button" aria-expanded="false" aria-controls="more-nav"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span>More</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+      <nav id="more-nav" class="nav-stack more-nav hidden" aria-label="More modules">
+        <button class="nav-item sub-item" type="button" data-view="insurance"><span>Insurance</span></button>
+        <button class="nav-item sub-item" type="button" data-view="tax"><span>Tax</span></button>
+        <button class="nav-item sub-item" type="button" data-view="valuation"><span>Valuation</span></button>
+        <button class="nav-item sub-item" type="button" data-view="statements"><span>Statements</span></button>
+        <button class="nav-item sub-item" type="button" data-view="recurring"><span>Recurring Expenses</span></button>
+      </nav>
+      <div class="sidebar-foot">
+        <span class="privacy-mark" aria-hidden="true"></span><strong>Private by design</strong>
+        <p>Records stay in this browser. Local storage is not encrypted.</p>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="page-heading">
+          <div class="eyebrow">PERSONAL FINANCE</div>
+          <h1 id="page-title">Overview</h1>
+        </div>
+        <div class="top-actions">
+          <span class="local-badge"><span class="status-dot" aria-hidden="true"></span>Local workspace</span>
+          <span class="top-divider" aria-hidden="true"></span>
+          <button class="language-btn" id="language-toggle" type="button" aria-label="Switch language">繁體中文</button>
+        </div>
+      </header>
+      <main class="main-content">
+        <section id="content" aria-live="polite"></section>
+        <footer class="app-footer"><span>Ledgerly · A reusable finance workspace</span><span>All records are stored in this browser.</span></footer>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" role="status" class="toast" aria-live="polite"></div>
+  <dialog id="form-dialog" aria-labelledby="dialog-title">
+    <form method="dialog" id="data-form">
+      <div class="dialog-head"><h2 id="dialog-title">Add record</h2><button class="icon-btn" type="submit" value="cancel" aria-label="Close">×</button></div>
+      <div id="form-fields" class="form-fields"></div>
+      <div class="dialog-actions"><button class="btn secondary" type="submit" value="cancel">Cancel</button><button class="btn primary" id="form-save" type="submit" value="default">Save record</button></div>
+    </form>
+  </dialog>
   <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
