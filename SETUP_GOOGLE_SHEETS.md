@@ -61,6 +61,7 @@
 4. 要在此瀏覽器解除連線時，按「解除連線」。
 5. 如要日後再次同步，把私人網址貼回欄位。
 6. 按「立即同步」。
+7. 若同步中途失敗，閱讀畫面提示，確認 Apps Script 是否已還原所有原有分頁。
 
 「解除連線」只移除此瀏覽器儲存的網址，不會刪除瀏覽器內資料，也不會刪除試算表內容。每次同步會用瀏覽器內的完整資料取代 app 管理分頁的列；同步前請確認瀏覽器內是你要保留的版本。 / “Disconnect” only removes the saved URL from this browser. It does not delete browser records or Sheet contents. Each sync replaces the rows in app-managed tabs with the full browser snapshot. Before syncing, make sure the browser has the version you want to keep.
 
@@ -211,6 +212,7 @@
 4. To disconnect this browser, click “Disconnect”.
 5. To sync again later, paste the private URL back into the field.
 6. Click “Sync now”.
+7. If a sync fails midway, read the message and check whether Apps Script restored all original tabs.
 
 “Disconnect” only removes the URL saved in this browser. It does not delete browser records or Sheet contents. Each sync replaces the rows in app-managed tabs with the full browser snapshot. Before syncing, make sure the browser has the version you want to keep.
 
@@ -287,12 +289,14 @@ Tip: In any add-record dialog, click “Cancel” or the top-right “×” to c
 2. Save the downloaded JSON file somewhere safe; the close button is unavailable until export.
 3. Before each sync, click “Export backup” in the preview; it includes the browser workspace and existing Sheet data.
 4. The backup includes accounts, journal, transfers, statements, recurring expenses, insurance, tax, valuations, settings, and change history.
-5. The file may contain your private Apps Script URL and key; never share it or put it on GitHub.
+5. The snapshot contains workspace records and display preferences, but does not contain the private Apps Script URL or key. Restoring it leaves the sync connection currently saved in this browser unchanged.
 6. To restore, open “Settings / Sync”.
 7. Choose the downloaded JSON file under “Restore from snapshot”.
 8. Confirm replacing the workspace in this browser.
 9. Check the restored data; restore changes only local data and does not write to Google Sheets.
 10. To update the Sheet with restored data, click “Sync now”, review the preview, export a backup, then complete the final overwrite confirmation.
+11. If a tab write fails, Apps Script attempts to restore the original contents of every managed tab.
+12. Read the sync result. It says whether the restore succeeded; if restore failed, inspect every tab and use the exported backup to recover.
 
 ### Common problems
 

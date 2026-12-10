@@ -99,7 +99,7 @@ The detailed standalone guide is [`SETUP_GOOGLE_SHEETS.md`](SETUP_GOOGLE_SHEETS.
 5. Confirm that the CSV has at least `date`, `amount`, and `currency` columns and that valid entries belong to the selected month.
 6. If an account truly has no statement for that month, click **Exclude account this month**.
 7. Enter a reason. The reason cannot be blank and appears in the checklist.
-8. Confirm that every source is Imported or Excluded and resolve all unreconciled entries.
+8. Confirm that every source is Imported or Excluded. Resolve all unreconciled entries and every pending wallet/import collision-review row for the selected month.
 9. If any source is Missing, resolve it first. The app disables the close action and lists missing sources.
 10. Click **Export full workspace backup** and save the JSON file.
 11. Click **Close and archive month**. The archive retains a snapshot of the source statuses.
@@ -115,7 +115,7 @@ The detailed standalone guide is [`SETUP_GOOGLE_SHEETS.md`](SETUP_GOOGLE_SHEETS.
 7. To stop, click **Cancel — do not sync**. No sync will occur.
 8. Only after exporting the backup and reviewing the overwrite, click **I exported the backup — overwrite these tabs and sync now**.
 9. If the Sheet changed after preview, the app rejects the stale preview. Start again and review the updated counts.
-10. If sync fails, local data remains. Fix the problem and preview again.
+10. If a tab write fails, Apps Script tries to restore the original contents of all managed tabs and reports whether that worked. Local data remains. Fix the problem and preview again.
 
 #### Transfers, currency, change history, and restore
 
@@ -131,7 +131,7 @@ The detailed standalone guide is [`SETUP_GOOGLE_SHEETS.md`](SETUP_GOOGLE_SHEETS.
 10. Use **Revert to previous value** with a reason to undo a field change or linked match. A stale revert action is disabled if the record has changed again.
 11. Before month-end close or sync, export a full workspace JSON snapshot. It covers accounts, journal, transfers, statements and lines, recurring items, insurance, tax, valuations, points, archives, source checks, change history, and settings.
 12. To restore, open **Settings / Sync**, choose a JSON file under **Restore from snapshot**, and confirm. Restore replaces this browser's local workspace but does not change Google Sheets.
-13. Treat the snapshot as sensitive: it may contain the private sync URL and key. Never share it or commit it to this public repository.
+13. Snapshots contain workspace records and display preferences, but omit the private Google Sheets sync URL and key. Restoring a snapshot leaves the current sync connection unchanged.
 
 #### Troubleshooting
 
@@ -151,7 +151,7 @@ The detailed standalone guide is [`SETUP_GOOGLE_SHEETS.md`](SETUP_GOOGLE_SHEETS.
 5. Ask it to identify missing pages or fields, unreadable rows, uncertain debit/credit direction, and differences between extracted transaction totals and the statement summary. It should flag these rather than guess.
 6. Ask it to compare rows with your wallet and daily records, show each proposed match and possible duplicate, and leave multiple candidates or different merchants for your judgment.
 7. Review the proposed rows, classifications, matches, and currency-separated totals. Correct or approve the uncertain items before asking the assistant to import or change records.
-8. Ask for counts of source rows, matched and unmatched rows, possible duplicates, unresolved rows, and any missing statement sources. Keep unresolved items visible; do not close the month until the app's close checks pass.
+8. Ask for counts of source rows, matched and unmatched rows, possible duplicates, unresolved rows, and any missing statement sources. Keep unresolved items visible; do not close the month until the app's close checks pass. Pending wallet/import collision-review rows for the selected month block close until each is resolved.
 9. Before importing, syncing, or closing, keep the original statements private and export a complete workspace backup when the app asks. Never provide bank passwords or one-time codes, or commit private statements, analysis, or exports to this repository.
 
 ### Data and technical notes
@@ -172,11 +172,11 @@ Ledgerly 是一個可重用的個人理財工作區，初始資料為空白。�
 - **每日記帳：** 使用快速記帳開啟精簡表單，預設今天日期及最近使用的偏好；選填欄位不會阻礙操作。月結單配對使用日期、金額、渠道及幣別，只會自動配對唯一的一對一候選；模糊候選會保留人工檢查，手動配對時須選擇明細，不會因此新增第二筆交易。已配對記帳也不能重複連結。
 - **收入及支出：** 按類別和幣別查看總額，不會把不同幣別直接相加。
 - **電子錢包匯入及配對：** 日期、金額及幣別相同的碰撞不會靜默略過；檢查清單會顯示來源、商戶及可能的原有紀錄，讓使用者逐筆確認或還原。來源／聚合平台和實際商戶分開保存。AlipayHK 及 WeChat Pay 只有在日期、金額、幣別、錢包帳戶及商戶相容，且只有一個候選時才會自動配對；商戶不同或候選模糊時交由人工判斷。KPAY/KPayHKG* 是支付閘道，星號後為直接信用卡消費商戶；OCL*OCTOPUS 增值則是信用卡至八達通的轉帳，不是支出。
-- **週期支出：** 按需要產生到期記錄。與預期金額相差 10% 或以下時，可自動記錄為待對帳；相差超過 10% 時必須明確確認。系統會阻止提早產生或重複產生同一期記錄。
+- **週期支出：** 按需要產生到期記錄。與預期金額相差 10% 或以下時，可自動記錄為待對帳；相差超過 10% 時必須明確確認。預期金額為 0 時，不論實際金額為何都必須明確覆核確認；非零預期金額的差異在 10% 內才可自動記錄。系統會阻止提早產生或重複產生同一期記錄。
 - **保險及估值：** 記錄續保及保費提醒，以及不含地址的估值歷史。「銀行提供」代表使用者從其他地方取得後自行記錄的估值；並非即時連接銀行。
 - **稅務、月結單及積分：** 追蹤課稅期間、月結單日期及信用卡積分到期日。
-- **月結：** 檢查每個預期帳戶／月結單是否「已匯入」、「缺少」或「已排除」。排除必須填寫原因。缺少來源、未建立月結單連結、分類未完成或缺少本位幣匯率都會阻止封存；沒有記帳交易時不建立空封存。CSV 會包含來源與月結單明細，以及摘要換算所用的匯率和本位幣金額。
-- **Google 試算表複製：** 先預覽由應用程式管理的分頁及列數、匯出備份，再明確確認覆寫。離線時仍可使用；同步失敗不會清除本機資料。
+- **月結：** 檢查每個預期帳戶／月結單是否「已匯入」、「缺少」或「已排除」。排除必須填寫原因。缺少來源、未建立月結單連結、待處理的匯入覆核列、分類未完成或缺少本位幣匯率都會阻止封存；沒有記帳交易時不建立空封存。CSV 會包含來源與月結單明細，以及摘要換算所用的匯率和本位幣金額。
+- **Google 試算表複製：** 先預覽由應用程式管理的分頁及列數、匯出備份，再明確確認覆寫。離線時仍可使用；同步失敗時會嘗試還原所有原有分頁；若還原也失敗，畫面會明確提示。同步失敗不會清除本機資料。
 - **無障礙設計：** 大字模式、較高文字對比、較大的觸控範圍、清晰鍵盤焦點、跳至主要內容連結，以及不需左右捲動的手機版導覽。
 - **語言：** 應用程式介面支援英文及繁體中文。
 
@@ -277,7 +277,7 @@ Ledgerly 是一個可重用的個人理財工作區，初始資料為空白。�
 7. 如要取消，按「取消 — 不要同步」，便不會執行同步。
 8. 只有在已匯出備份並檢查覆寫內容後，才按「我已匯出備份 — 覆寫這些分頁並立即同步」。
 9. 如預覽後試算表有變更，應用程式會拒絕過期預覽。請重新開始，並檢查最新列數。
-10. 如同步失敗，本機資料仍會保留。修正問題後再重新預覽。
+10. 如分頁寫入失敗，Apps Script 會嘗試還原所有管理分頁的原有內容，並回報結果。本機資料仍會保留。修正問題後再重新預覽。
 
 #### 轉帳、幣別、變更歷史及還原
 
@@ -293,7 +293,7 @@ Ledgerly 是一個可重用的個人理財工作區，初始資料為空白。�
 10. 按「還原至先前值」並輸入原因，可還原欄位變更或整組連結配對。如紀錄其後再有變更，舊的還原操作會停用。
 11. 月結或同步前，匯出完整工作區 JSON 快照。內容包括帳戶、記帳、轉帳、月結單及明細、週期項目、保險、稅務、估值、積分、封存、來源檢查、變更歷史及設定。
 12. 要還原時，開啟「設定／同步」，在「從快照還原」選擇 JSON 檔並確認。還原會取代此瀏覽器的本機工作區，但不會更改 Google 試算表。
-13. 備份檔屬敏感資料，可能包含私人同步網址及金鑰。切勿分享或提交到本公開 repository。
+13. 備份包含工作區紀錄及顯示偏好，但不包含私人 Google 試算表同步網址或金鑰。還原備份會保留此瀏覽器目前的同步連線。
 
 #### 常見問題
 

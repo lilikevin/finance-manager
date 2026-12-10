@@ -118,20 +118,37 @@ function syncFinanceManager(payload, suppliedKey, expectedSheetCounts, expectedS
   try {
     const spreadsheet = openManagedSpreadsheet_();
     const snapshots = verifyPreviewSnapshot_(spreadsheet, expectedSheetCounts, expectedSignatures);
+    // Validate every row before the first destructive write.
+    REQUIRED_TABS.forEach(function(name) {
+      payload[name].forEach(function(record) {
+        if (!record || typeof record !== 'object' || Array.isArray(record)) throw new Error('A record in tab "' + name + '" is not a valid item. Nothing was written.');
+      });
+    });
     let total = 0;
     let previousRecords = 0;
     const counts = {};
     const previousCounts = {};
-    REQUIRED_TABS.forEach(function(name) {
-      const records = Array.isArray(payload[name]) ? payload[name] : [];
-      const sheet = spreadsheet.getSheetByName(name);
-      previousCounts[name] = snapshots[name].rowCount;
-      previousRecords += snapshots[name].rowCount;
-      writeRecords_(sheet, records);
-      counts[name] = records.length;
-      total += records.length;
-    });
-    SpreadsheetApp.flush();
+    try {
+      REQUIRED_TABS.forEach(function(name) {
+        const records = payload[name];
+        const sheet = spreadsheet.getSheetByName(name);
+        previousCounts[name] = snapshots[name].rowCount;
+        previousRecords += snapshots[name].rowCount;
+        writeRecords_(sheet, records);
+        counts[name] = records.length;
+        total += records.length;
+      });
+      SpreadsheetApp.flush();
+    } catch (writeError) {
+      const rollbackErrors = [];
+      REQUIRED_TABS.forEach(function(name) {
+        try { restoreSheetSnapshot_(spreadsheet.getSheetByName(name), snapshots[name]); }
+        catch (rollbackError) { rollbackErrors.push(name + ': ' + plainError_(rollbackError)); }
+      });
+      try { SpreadsheetApp.flush(); } catch (flushError) { rollbackErrors.push('flush: ' + plainError_(flushError)); }
+      if (rollbackErrors.length) throw new Error('Sync failed: ' + plainError_(writeError) + '. Rollback failed for ' + rollbackErrors.join('; ') + '. Check every Sheet tab and restore from the exported backup if needed.');
+      throw new Error('Sync failed: ' + plainError_(writeError) + '. All original tab contents were restored.');
+    }
     return { ok: true, recordsSynced: total, previousRecords: previousRecords, previousCounts: previousCounts, counts: counts, syncedAt: new Date().toISOString() };
   } catch (error) {
     throw new Error(plainError_(error));
@@ -153,10 +170,11 @@ function openManagedSpreadsheet_() {
 function sheetSnapshot_(sheet) {
   const range = sheet.getDataRange();
   const values = range.getDisplayValues();
+  const rawValues = range.getValues();
   const formulas = range.getFormulas();
   const fingerprint = JSON.stringify({ values: values, formulas: formulas });
   const signature = Utilities.base64Encode(Utilities.computeHmacSha256Signature(fingerprint, ACCESS_KEY, Utilities.Charset.UTF_8));
-  return { rowCount: Math.max(0, sheet.getLastRow() - 1), values: values, formulas: formulas, signature: signature };
+  return { rowCount: Math.max(0, sheet.getLastRow() - 1), values: values, rawValues: rawValues, formulas: formulas, signature: signature };
 }
 
 function verifyPreviewSnapshot_(spreadsheet, expectedCounts, expectedSignatures) {
@@ -172,6 +190,18 @@ function verifyPreviewSnapshot_(spreadsheet, expectedCounts, expectedSignatures)
     snapshots[name] = snapshot;
   });
   return snapshots;
+}
+
+function restoreSheetSnapshot_(sheet, snapshot) {
+  const values = snapshot.rawValues && snapshot.rawValues.length ? snapshot.rawValues : (snapshot.values && snapshot.values.length ? snapshot.values : [['']]);
+  const formulas = snapshot.formulas && snapshot.formulas.length ? snapshot.formulas : [['']];
+  const width = Math.max(1, ...values.map(function(row) { return row.length; }), ...formulas.map(function(row) { return row.length; }));
+  const height = Math.max(1, values.length, formulas.length);
+  const paddedValues = Array.from({length: height}, function(_, r) { return Array.from({length: width}, function(__, c) { return values[r] && values[r][c] !== undefined ? values[r][c] : ''; }); });
+  const paddedFormulas = Array.from({length: height}, function(_, r) { return Array.from({length: width}, function(__, c) { return formulas[r] && formulas[r][c] !== undefined ? formulas[r][c] : ''; }); });
+  sheet.clearContents();
+  sheet.getRange(1, 1, height, width).setValues(paddedValues);
+  if (paddedFormulas.some(function(row) { return row.some(Boolean); })) sheet.getRange(1, 1, height, width).setFormulas(paddedFormulas);
 }
 
 function writeRecords_(sheet, records) {
