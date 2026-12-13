@@ -7,7 +7,7 @@
 const ACCESS_KEY = 'REPLACE_WITH_YOUR_OWN_RANDOM_KEY_AT_LEAST_32_CHARACTERS';
 const REQUIRED_TABS = [
   'accounts', 'journal', 'transfers', 'statements', 'statementLines', 'recurring',
-  'policies', 'tax', 'valuations', 'points', 'archives', 'sourceChecks', 'changeLog'
+  'policies', 'tax', 'valuations', 'points', 'archives', 'sourceChecks', 'changeLog', 'cardGuide'
 ];
 const SPREADSHEET_ID_PROPERTY = 'LEDGERLY_SPREADSHEET_ID';
 
@@ -22,7 +22,7 @@ function setupFinanceManager() {
     if (!sheet) sheet = spreadsheet.insertSheet(name);
     if (sheet.getLastRow() === 0) sheet.getRange(1, 1, 1, 2).setValues([['record_id', 'record_json']]);
   });
-  return 'Ready. Created or checked all Ledgerly tabs, including sourceChecks and changeLog.';
+  return 'Ready. Created or checked all Ledgerly tabs, including sourceChecks, changeLog, and cardGuide.';
 }
 
 /** Web app bridge page. The private key is required in the URL as ?fmkey=... */

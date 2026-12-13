@@ -1,0 +1,95 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+const sandbox = { window: { LedgerI18n: { language: 'en' } }, Intl, Date, URL, console };
+vm.runInNewContext(fs.readFileSync(require.resolve('../card-guide.js'), 'utf8'), sandbox, { filename: 'card-guide.js' });
+const guide = sandbox.window.LedgerCardGuide;
+const { periodRange, matchesOffer, segmentCalc, preferences } = guide.testing;
+
+function stateWithJournal(journal, cardGuide = []) {
+  return { journal, cardGuide, accounts: [{ id: 'card-1', name: 'Card account', type: 'Credit card' }], settings: { baseCurrency: 'HKD' } };
+}
+
+test('public catalogue has 14 generic products and blank user choices', () => {
+  assert.equal(guide.reference.cards.length, 14);
+  assert.equal(guide.reference.categories.some(x => x.id === 'education' && x.best === 'hang-seng-cuhk'), true);
+  assert.equal(guide.reference.categories.find(x => x.id === 'alipay-crossborder').best, null);
+  const prefs = preferences({ cardGuide: [] });
+  assert.deepEqual(Array.from(prefs.heldCardIds), []);
+  assert.equal(prefs.visaBonusCategory, '');
+  assert.deepEqual(Object.keys(prefs.accountMap), []);
+});
+
+test('period boundaries use calendar months, quarters, years and Jul-Jun fiscal years', () => {
+  assert.equal(periodRange('month', '2026-12').start, '2026-12-01');
+  assert.equal(periodRange('quarter', '2026-12').start, '2026-10-01');
+  assert.equal(periodRange('year', '2026-12').end, '2027-01-01');
+  assert.equal(periodRange('fiscal', '2026-06').start, '2025-07-01');
+  assert.equal(periodRange('fiscal', '2026-07').start, '2026-07-01');
+  assert.equal(periodRange('half-year', '2026-06').end, '2026-07-01');
+  assert.equal(periodRange('half-year', '2026-07').start, '2026-07-01');
+});
+
+test('Red designated merchant matching is case-insensitive and only uses merchant field', () => {
+  assert.equal(matchesOffer({ merchant: 'BAKEHOUSE Central', description: 'unrelated' }, 'red-merchant', {}), true);
+  assert.equal(matchesOffer({ merchant: 'olive young south korea' }, 'red-merchant', {}), true);
+  assert.equal(matchesOffer({ merchant: 'Unknown Shop', description: 'Bakehouse' }, 'red-merchant', {}), false);
+});
+
+test('Visa Signature selected categories match English and Traditional Chinese journal labels', () => {
+  assert.equal(matchesOffer({ category: 'Dining' }, 'visa-category', { visaBonusCategory: 'Dining' }), true);
+  assert.equal(matchesOffer({ category: '餐飲' }, 'visa-category', { visaBonusCategory: 'Dining' }), true);
+});
+
+test('calculator splits spend at the EarnMore Jul-Jun cap and applies post-cap rate', () => {
+  const row = { id: 'prior', cardAccountId: 'card-1', kind: 'Expense', date: '2026-07-10', currency: 'HKD', amount: 149900, category: 'Retail' };
+  const state = stateWithJournal([row]);
+  const html = segmentCalc('earnmore', 'retail', 200, '2026-07', { accountMap: { earnmore: 'card-1' } }, state);
+  assert.match(html, /Within cap: HK\$100\.00 × 2\.00%/);
+  assert.match(html, /Over cap: HK\$100\.00 × 1\.00%/);
+  assert.match(html, /Estimated reward: HK\$3\.00/);
+});
+
+test('EarnMore retail cap does not count dining transactions when category is recorded', () => {
+  const state = stateWithJournal([
+    { id: 'dining', cardAccountId: 'card-1', kind: 'Expense', date: '2026-07-10', currency: 'HKD', amount: 149900, category: 'Dining' },
+    { id: 'retail', cardAccountId: 'card-1', kind: 'Expense', date: '2026-07-11', currency: 'HKD', amount: 100, category: 'General local retail' },
+  ]);
+  const html = segmentCalc('earnmore', 'retail', 200, '2026-07', { accountMap: { earnmore: 'card-1' } }, state);
+  assert.match(html, /Within cap: HK\$200\.00 × 2\.00%/);
+  assert.match(html, /Estimated reward: HK\$4\.00/);
+});
+
+test('Visa Signature dining estimate requires the matching user-selected category', () => {
+  const blocked = segmentCalc('hsbc-visa-signature', 'dining', 100, '2026-12', { visaBonusCategory: '' }, stateWithJournal([]));
+  assert.match(blocked, /Select Dining as your Visa Signature bonus category/);
+  const allowed = segmentCalc('hsbc-visa-signature', 'dining', 100, '2026-12', { visaBonusCategory: 'Dining' }, stateWithJournal([]));
+  assert.match(allowed, /2\.40%/);
+});
+
+test('quota shows 80 percent warning and exhausted state for Red named merchants', () => {
+  function renderAt(spend) {
+    const state = stateWithJournal([{ id: 'x', cardAccountId: 'card-1', kind: 'Expense', date: '2026-12-02', currency: 'HKD', amount: spend, category: 'Dining', merchant: 'sUsHiRo hOnG kOnG' }], [{ id: 'preferences', heldCardIds: ['hsbc-red'], accountMap: { 'hsbc-red': 'card-1' }, cardEdits: {} }]);
+    return guide.render({ state, baseCurrency: 'HKD' });
+  }
+  const warning = renderAt(1000);
+  assert.match(warning, /Near cap \(80%\+\)/);
+  assert.match(warning, /cg-quota warning/);
+  const exhausted = renderAt(1250);
+  assert.match(exhausted, /Exhausted/);
+  assert.match(exhausted, /cg-quota exhausted/);
+  const farAboveCap = renderAt(10000);
+  assert.match(farAboveCap, /Exhausted/);
+  assert.match(farAboveCap, /cg-quota exhausted/);
+});
+
+test('Chinese mode supplies Chinese status labels and keeps public defaults unset', () => {
+  sandbox.window.LedgerI18n.language = 'zh-Hant';
+  assert.equal(guide.testing.statusZh('2026 phases only; 2027 renewal unannounced'), '只適用於 2026 階段；2027 續期未公布');
+  const markup = guide.render({ state: stateWithJournal([], [{ id: 'preferences', heldCardIds: [], visaBonusCategory: '' }]), baseCurrency: 'HKD' });
+  assert.match(markup, /沒有選取任何卡/);
+  assert.match(markup, /未選擇/);
+  assert.match(markup, /暫無已核實的現行優惠/);
+});

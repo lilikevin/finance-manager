@@ -16,7 +16,8 @@ Ledgerly is a reusable personal-finance workspace that starts with empty data. I
 - **Monthly close:** Check every expected account/statement as Imported, Missing, or Excluded. Exclusion requires a reason. Missing sources, unlinked reconciliation statuses, unclassified entries, and missing base-currency rates block close. A month with no journal transactions cannot be archived. The CSV includes source and statement-line rows plus the exchange rate and converted amount used for each journal total.
 - **Google Sheets copy:** Preview the app-managed tabs and row counts, export a backup, and explicitly confirm before overwriting. The app remains usable offline; failed syncs do not clear local data.
 - **Accessibility:** Large-text mode, higher-contrast text, larger touch targets, visible keyboard focus, a skip link, and mobile navigation that wraps without horizontal scrolling.
-- **Language:** The app interface supports English and Traditional Chinese.
+- **Credit Card Guide:** A new generic Hong Kong card reference covers 14 products, category recommendations, card-specific terms, expiry/pending flags, DCC/CBF notes, and an estimate-only offer-quota tracker. No cards are preselected. Users can select held cards, link credit-card accounts, edit reference terms, set their own Visa Signature bonus category, and use a cap-segmented calculator. The Red designated-merchant counter matches the Merchant field without regard to letter case. Miles are compared using the stated HK$0.10-per-mile assumption; issuer records prevail over app estimates.
+- **Language:** The app interface supports English and Traditional Chinese, including the card guide.
 
 ### Start using the app
 
@@ -25,6 +26,23 @@ Ledgerly is a reusable personal-finance workspace that starts with empty data. I
 3. Choose the base currency in **Settings / Sync**. New record forms use it as their currency default; quick-entry and income/expense forms use today's date by default.
 4. Use Quick entry for daily records. Cancel or close a dialog with its top-right X at any time; closing does not trigger required-field validation.
 5. Keep your browser profile under your control. Browser `localStorage` is not encrypted.
+
+### Credit-card guide and quota tracking
+
+1. Open **More** and choose **Credit Card Guide**.
+2. Check **I hold this card** only for cards you actually hold. All cards start unselected.
+3. In **Accounts**, add a credit-card account using a non-identifying label and no card number.
+4. In the guide, link each held card to its matching local credit-card account.
+5. In **Daily Journal**, record card purchases as **Expense** and select the linked **Card account** under **Optional details**. Add the merchant and a useful category when known.
+6. Choose a month in **Offer quota tracker** to view historical monthly, quarterly, annual, half-year, or Jul–Jun periods. The app counts only journal entries linked to the selected card account.
+7. For HSBC Red’s designated-merchant counter, enter the merchant in the **Merchant** field. The comparison ignores uppercase/lowercase differences.
+8. Select your own HSBC Visa Signature 5X category only if the issuer registration is active. The default is blank.
+9. Expand a card’s **View / edit reference card details** section to update your local copy of its terms. Changes stay in this browser and sync only to your own Sheet if you choose to sync.
+10. In **Quick reward calculator**, choose category, card, purchase month, and amount. Review the segments inside and above any known cap. Unknown rates stay labelled as unknown.
+11. Treat all counters as estimates. Issuer statements and offer records decide the final eligible spend and rewards.
+12. For overseas purchases, choose the merchant’s local currency rather than HKD to avoid DCC. Check your issuer’s current cross-border fee schedule. Quota warnings appear at 80%; 100% is marked exhausted.
+
+The public reference is dated **2026-12-13**. Promotions show their known expiry dates. Terms with no confirmed renewal stay marked as pending or unverified. The +FUN Dollars education promotion on the Hang Seng CUHK Credit Card is supplied reference data; its 2027 renewal is unannounced.
 
 ### Wallet imports, duplicate review, and matching
 
@@ -63,7 +81,7 @@ The detailed standalone guide is [`SETUP_GOOGLE_SHEETS.md`](SETUP_GOOGLE_SHEETS.
 16. On Google's permission screen, choose the account that owns the spreadsheet.
 17. Click **Allow** so the script can create and update tabs in your spreadsheet.
 18. Return to the spreadsheet.
-19. Confirm that these tabs exist: `accounts`, `journal`, `transfers`, `statements`, `statementLines`, `recurring`, `policies`, `tax`, `valuations`, `points`, `archives`, `sourceChecks`, and `changeLog`.
+19. Confirm that these tabs exist: `accounts`, `journal`, `transfers`, `statements`, `statementLines`, `recurring`, `policies`, `tax`, `valuations`, `points`, `archives`, `sourceChecks`, `changeLog`, and `cardGuide`.
 20. Return to Apps Script and click **Deploy**.
 21. Click **New deployment**.
 22. Click the gear icon beside **Select type**.
@@ -156,7 +174,7 @@ The detailed standalone guide is [`SETUP_GOOGLE_SHEETS.md`](SETUP_GOOGLE_SHEETS.
 
 ### Data and technical notes
 
-The Apps Script creates these tabs: `accounts`, `journal`, `transfers`, `statements`, `statementLines`, `recurring`, `policies`, `tax`, `valuations`, `points`, `archives`, `sourceChecks`, and `changeLog`. The `record_json` column preserves the complete app record. The app is the source for each sync: it replaces rows in app-managed tabs with a full browser snapshot and does not merge Sheet edits back into the app. The script runs against the user's own spreadsheet under the user's own account; this repository contains no user Sheet URL or private key.
+The Apps Script creates these tabs: `accounts`, `journal`, `transfers`, `statements`, `statementLines`, `recurring`, `policies`, `tax`, `valuations`, `points`, `archives`, `sourceChecks`, `changeLog`, and `cardGuide`. The `record_json` column preserves the complete app record. The app is the source for each sync: it replaces rows in app-managed tabs with a full browser snapshot and does not merge Sheet edits back into the app. The script runs against the user's own spreadsheet under the user's own account; this repository contains no user Sheet URL or private key.
 
 Apps Script Content Service responses can redirect to a one-time `script.googleusercontent.com` URL, and documented JSONP is intended for read-only, non-sensitive output. This project uses an Apps Script HTML Service bridge for data transfer instead of placing financial records in a URL or relying on a direct cross-origin JSON response. See Google's [Content Service guide](https://developers.google.com/apps-script/guides/content), [Web Apps guide](https://developers.google.com/apps-script/guides/web), and [HTML Service guide](https://developers.google.com/apps-script/guides/html).
 
@@ -175,6 +193,7 @@ Ledgerly 是一個可重用的個人理財工作區，初始資料為空白。�
 - **週期支出：** 按需要產生到期記錄。與預期金額相差 10% 或以下時，可自動記錄為待對帳；相差超過 10% 時必須明確確認。預期金額為 0 時，不論實際金額為何都必須明確覆核確認；非零預期金額的差異在 10% 內才可自動記錄。系統會阻止提早產生或重複產生同一期記錄。
 - **保險及估值：** 記錄續保及保費提醒，以及不含地址的估值歷史。「銀行提供」代表使用者從其他地方取得後自行記錄的估值；並非即時連接銀行。
 - **稅務、月結單及積分：** 追蹤課稅期間、月結單日期及信用卡積分到期日。
+- **信用卡消費指南：** 以 14 張香港信用卡的公開產品資料比較類別回贈、優惠上限、到期日、DCC／CBF 提示及估算額度。持卡選擇、帳戶連結及 Visa Signature 自選類別預設留空；恒生中大教育優惠標明為用戶提供、未經核實。
 - **月結：** 檢查每個預期帳戶／月結單是否「已匯入」、「缺少」或「已排除」。排除必須填寫原因。缺少來源、未建立月結單連結、待處理的匯入覆核列、分類未完成或缺少本位幣匯率都會阻止封存；沒有記帳交易時不建立空封存。CSV 會包含來源與月結單明細，以及摘要換算所用的匯率和本位幣金額。
 - **Google 試算表複製：** 先預覽由應用程式管理的分頁及列數、匯出備份，再明確確認覆寫。離線時仍可使用；同步失敗時會嘗試還原所有原有分頁；若還原也失敗，畫面會明確提示。同步失敗不會清除本機資料。
 - **無障礙設計：** 大字模式、較高文字對比、較大的觸控範圍、清晰鍵盤焦點、跳至主要內容連結，以及不需左右捲動的手機版導覽。
@@ -187,6 +206,24 @@ Ledgerly 是一個可重用的個人理財工作區，初始資料為空白。�
 3. 在「設定／同步」選擇總額本位幣。新紀錄表單會預設使用本位幣；快速記帳及收入／支出表單會預設今天日期。
 4. 使用「快速記帳」輸入每日資料。任何時候都可以按「取消」或右上角 X 關閉對話框；關閉時不會觸發必填欄位驗證錯誤。
 5. 請使用自己控制的瀏覽器及使用者設定檔。瀏覽器 `localStorage` 未加密。
+
+### 信用卡消費指南
+
+1. 開啟「**更多**」，選擇「**信用卡消費指南**」。
+2. 只勾選你實際持有的卡。所有信用卡預設均未選取。
+3. 在「**帳戶**」新增信用卡帳戶，使用不含個人資料的標籤，不要輸入卡號。
+4. 回到指南，將每張已持有的卡連結至相應的本機信用卡帳戶。
+5. 在「**每日記帳**」把信用卡消費記為「**支出**」，並在「**選填資料**」選擇信用卡帳戶。知道商戶及類別時，請一併填寫。
+6. 在「**優惠額度追蹤**」選擇月份，可查看歷史月、季度、年度、半年或7月至翌年6月計算期。程式只會計算連結至該信用卡帳戶的記帳項目。
+7. HSBC Red 指定商戶額度會比對「**商戶**」欄位，英文字母大小寫不影響比對。
+8. 只有在發卡機構登記生效後，才選擇自己的 HSBC Visa Signature 5X 類別。預設留空。
+9. 展開信用卡的「**查看／修改信用卡資料**」，即可修改本機保存的條款參考資料。修改只保存在此瀏覽器；如你選擇同步，只會同步至自己的試算表。
+10. 在「**快速回贈計算器**」選擇類別、信用卡、消費月份及金額，並查看上限內及超額部分。未能確認的回贈率會標示為未知。
+11. 所有額度均為估算。最終合資格消費及獎賞以發卡機構紀錄為準。
+12. 海外消費請選擇商戶當地貨幣，不要選港元，以避免動態貨幣兌換（DCC）。請查看信用卡最新的跨境費用。額度使用達八成會提醒，達上限會顯示已用完。
+
+公開參考資料日期為 **2026-12-13**。限時優惠列出已知屆滿日期；未公布續期的條款會標示為待公布或未核實。恒生香港中文大學信用卡 +FUN Dollars 教育優惠屬用戶提供的參考資料；2027年續期未公布。
+
 
 ### 電子錢包匯入、重複檢查及配對
 
@@ -225,7 +262,7 @@ Ledgerly 是一個可重用的個人理財工作區，初始資料為空白。�
 16. 在 Google 權限畫面選擇擁有試算表的帳戶。
 17. 按「允許」，讓程式在自己的試算表建立及更新分頁。
 18. 返回試算表。
-19. 確認以下分頁均已建立：`accounts`、`journal`、`transfers`、`statements`、`statementLines`、`recurring`、`policies`、`tax`、`valuations`、`points`、`archives`、`sourceChecks` 及 `changeLog`。
+19. 確認以下分頁均已建立：`accounts`、`journal`、`transfers`、`statements`、`statementLines`、`recurring`、`policies`、`tax`、`valuations`、`points`、`archives`、`sourceChecks`、`changeLog` 及 `cardGuide`。
 20. 返回 Apps Script，按「部署」。
 21. 按「新增部署作業」。
 22. 按「選取類型」旁的齒輪圖示。
@@ -318,6 +355,6 @@ Ledgerly 是一個可重用的個人理財工作區，初始資料為空白。�
 
 ### 資料及技術說明
 
-Apps Script 會建立以下分頁：`accounts`、`journal`、`transfers`、`statements`、`statementLines`、`recurring`、`policies`、`tax`、`valuations`、`points`、`archives`、`sourceChecks` 及 `changeLog`。`record_json` 欄會保留完整應用程式紀錄。每次同步都以瀏覽器快照取代應用程式管理分頁的列；試算表中的編輯不會合併回應用程式。Apps Script 會以使用者自己的帳戶操作其試算表；本 repository 不會保存使用者的試算表網址或私人金鑰。
+Apps Script 會建立以下分頁：`accounts`、`journal`、`transfers`、`statements`、`statementLines`、`recurring`、`policies`、`tax`、`valuations`、`points`、`archives`、`sourceChecks`、`changeLog` 及 `cardGuide`。`record_json` 欄會保留完整應用程式紀錄。每次同步都以瀏覽器快照取代應用程式管理分頁的列；試算表中的編輯不會合併回應用程式。Apps Script 會以使用者自己的帳戶操作其試算表；本 repository 不會保存使用者的試算表網址或私人金鑰。
 
 Apps Script Content Service 的回應可能重新導向至一次性 `script.googleusercontent.com` 網址；官方文件所述 JSONP 適用於唯讀且非敏感的輸出。本專案使用 Apps Script HTML Service bridge 傳輸資料，不會把財務紀錄放在網址中，也不依賴直接跨來源 JSON 回應。Google 官方說明：[Content Service](https://developers.google.com/apps-script/guides/content)、[Web Apps](https://developers.google.com/apps-script/guides/web) 及 [HTML Service](https://developers.google.com/apps-script/guides/html)。

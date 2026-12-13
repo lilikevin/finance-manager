@@ -103,3 +103,32 @@ For each request:
 ## 9. Use with this repository
 
 Import this `SKILL.md` into the user's assistant Skills/custom-instructions area, or provide the file directly if import is unavailable. Open `index.html` in a current browser to use the local workspace. The app starts empty, persists in that browser's `localStorage`, supports English and Traditional Chinese, imports CSV statement/wallet records, and exports monthly detail as CSV. The user may configure the optional Google Sheets bridge using `SETUP_GOOGLE_SHEETS.md`; keep the URL and private key in the user's browser only. Never paste them into this skill, a public issue, or a commit. This skill defines portable operating rules; the assistant still needs task-relevant user-provided files and must follow the privacy, matching, review, and archive controls above.
+
+
+## 10. Hong Kong credit-card guide and quota estimates
+
+### Find and verify public card terms
+
+Use this workflow when adding or refreshing a card profile. The skill describes how to research terms; individual products and reward figures belong only in the app's editable reference catalogue.
+
+1. Fix the reference date and identify the exact issuer, card variant, payment network, and market. Do not combine terms from different variants.
+2. Search the issuer's official Hong Kong product page first, then open its linked reward terms, promotion terms, Key Facts Statement, and fee schedule. Use public issuer sources; search snippets are discovery aids, not evidence.
+3. For each claim, record the source URL and the date checked. Separate ordinary earning from registered promotions, welcome offers, annual-fee conditions, and temporary merchant offers.
+4. Verify the exact product name, network, and tier. Check whether the product has been renamed or discontinued. If the supplied name cannot be matched to an issuer product, leave it unverified instead of guessing.
+5. Read the product page for ordinary earning, the promotion terms for temporary benefits, and the Key Facts Statement or fee schedule for annual fees and transaction charges. Record the dates and URLs for each material claim.
+6. Capture eligible spend, cap and reset period, start/end dates, registration timing, spend thresholds, above-cap rate, excluded transaction types, merchant-code rules, and foreign-currency basis when the issuer states them. Distinguish per-card from combined issuer-wide thresholds.
+7. Compare a live product-page headline with the detailed terms. If rates, dates, caps, eligibility, or stacking rules conflict or are missing, preserve the conflict and mark the claim unverified. Do not carry an expired offer forward or borrow a different card variant's terms.
+8. For miles or points, state the valuation assumption and the issuer's conversion ratio. Calculate gross reward value on that basis, then subtract only the verified FX, cross-border, or other applicable transaction fees when comparing overseas spend. Do not assume a fee or exemption applies to every card or transaction.
+9. Check DCC and cross-border fees separately. Explain that choosing the merchant's local currency can avoid accepting DCC; do not assign a universal DCC markup or infer card eligibility from currency alone. Check issuer rules for overseas-registered HKD charges and any regional surcharge.
+10. When relevant, compare local dining, direct online shopping, foreign-currency spending, overseas merchants charging HKD, Octopus top-ups, local and cross-border e-wallets, tax, fuel, and recurring bills. Check payment route, merchant code, registration, cap, and exclusions for each.
+11. Mark offers as expired after their stated end date. Mark renewal pending when no new official terms have been announced. Use “Not stated” for a material term the issuer sources do not specify.
+12. Keep user-supplied figures visibly distinct from issuer-verified facts. Do not copy a user's card holdings, account links, transaction data, or personal allocation into the public catalogue or this skill.
+
+- Treat the repository's Hong Kong card guide as editable public product-reference material, not a personalized recommendation or issuer decision. Reference data has an explicit as-of date; prefer current official issuer terms over old promotional headlines.
+- Keep the user's card holdings, account links, and HSBC Visa Signature category unset until the user enters them. Never include the user's holdings, allocation choices, transaction rows, balances, or account identifiers in public reference data.
+- Distinguish official issuer-verified terms from user-supplied, unverified, expired, or not-yet-announced offers. Do not carry an expired multiplier or cap into a later period without new issuer terms. Keep the source URL beside each issuer-verified profile.
+- Offer-quota totals are estimates from journal expenses linked to the selected credit-card account. Apply the offer period, category, merchant and cap only when the available fields support them. HSBC Red designated-merchant matching uses the journal Merchant field without regard to letter case. Do not claim issuer eligibility from a merchant name alone where issuer coding or registration also applies.
+- Show period caps, used and remaining estimates, historical periods, and 80%/exhausted states. Missing account links or unavailable FX conversion must be explicit; do not silently count unlinked or unconverted spending.
+- For reward comparison, the guide's HK$0.10-per-mile figure is an assumption, not a cash value. State that issuer statements and offer records prevail.
+- For overseas card purchases, recommend paying in the merchant's local currency to avoid Dynamic Currency Conversion (DCC). Explain that card-based/cross-border fees differ by issuer and transaction; prompt users to check their current fee schedules rather than generalize an unverified exemption.
+- The guide's quick calculator must split spending at known caps and separately calculate above-cap rates only when published. If rate, period, cap, or eligibility is unverified, label the result and do not invent a precise reward.
