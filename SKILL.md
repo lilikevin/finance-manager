@@ -49,6 +49,21 @@ Supported journal channels are `Cash`, `E-payment`, `Credit card`, and `Bank acc
 ## 4. Categories, recurring expenses, and due dates
 
 - Categorize only from supplied descriptions, context, or an explicit user mapping. Leave uncertain items uncategorized or flagged rather than inventing a category.
+- For card-reward analysis, classify on two independent axes: one primary **spending scenario** and one **payment route**. Do not infer one axis from the other. Preserve the original statement description, merchant, and source; if a route or scenario is unclear, mark it unknown for review rather than guessing.
+- Use these ten spending scenarios, based on the issuer's reward logic:
+  1. **Local dining:** primarily dine-in. Food-delivery apps normally belong under everyday online shopping unless the issuer's terms classify them differently.
+  2. **Designated merchants:** issuer-specific named merchants or named promotional channels, such as HSBC Red's designated merchants or an HKTVmall Monday offer. Keep the campaign/eligibility match as an offer tag as well; this label must not erase the real merchant or the purchase context.
+  3. **Everyday retail / supermarkets:** physical supermarkets, department stores, drugstores, and electronics shops.
+  4. **Everyday online shopping:** general online stores, food-delivery apps, and online ticket purchases.
+  5. **Overseas in-person, foreign-currency spend:** purchases made in person abroad and charged in a foreign currency.
+  6. **Foreign-currency online / cross-border HKD:** online services or travel purchases such as App Store, Netflix, flights, or hotels, including cross-border transactions billed in HKD. Check issuer rules and possible cross-border fees; currency alone does not prove eligibility.
+  7. **Transport / Octopus:** retain a subtype distinguishing ordinary rides/fares, automatic top-up, and manual top-up.
+  8. **E-wallet / QR payments:** PayMe, AlipayHK, and WeChat Pay transactions.
+  9. **Tax / government payments:** taxes and other government payments.
+  10. **Recurring bills / premiums:** autopay, telephone bills, and insurance premiums.
+- Independently tag one of these five payment routes where supported: **physical card**; **mobile Pay** (Apple Pay / Google Pay); **UnionPay app**; **third-party wallet** (AlipayHK / WeChat Pay / PayMe); or **card number entered directly online**. Record the actual route, not merely the card product or merchant. If a statement does not identify the route, leave it unknown for review.
+- A transaction may meet both a general scenario and a named-offer rule. Select one primary scenario for scenario totals, and retain any additional campaign eligibility as a separate offer tag. Count the purchase amount only once; calculate card rewards using the issuer's verified channel, merchant, registration, and cap rules.
+- The app's current broad journal `channel` values (`Cash`, `E-payment`, `Credit card`, `Bank account`) are not the five detailed payment-route tags. Do not put the scenario or detailed route into that field or invent unsupported app values. Keep them as separate analysis metadata until the app has dedicated fields.
 - Calculate recurring variance as `abs(observed - expected) / abs(expected) × 100`. Handle an expected amount of zero as a special case and require review. When expected is zero, always require explicit human review and confirmation, even if observed is also zero. At a nonzero expected amount and a deviation of 10% or less, the app may record the observed due entry as pending reconciliation. Above 10%, do not record until the user explicitly confirms. Confirmation authorizes recording only; it does not prove that the charge is legitimate or reconciled.
 - Do not generate the same due occurrence twice. Check existing journal entries using the recurring label/source and due date. If the available workflow cannot establish whether the occurrence already exists, flag it instead of duplicating it.
 - Treat statement due dates and points expiry dates as reminders. Do not claim background notifications; reminders appear only when the workspace is opened.
