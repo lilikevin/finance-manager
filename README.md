@@ -27,6 +27,8 @@ Ledgerly is a reusable personal-finance workspace that starts with empty data. I
 4. Use Quick entry for daily records. Cancel or close a dialog with its top-right X at any time; closing does not trigger required-field validation.
 5. Keep your browser profile under your control. Browser `localStorage` is not encrypted.
 
+**Public demo warning:** GitHub Pages is for an empty demonstration only. Do not enter real financial data or paste a private sync URL containing `?fmkey=` into the public demo. Browser data is stored locally and is not uploaded to GitHub; pages on the same origin in the same browser profile may share that local storage.
+
 ### Credit-card guide and quota tracking
 
 1. Open **More** and choose **Credit Card Guide**.
@@ -174,7 +176,7 @@ The detailed standalone guide is [`SETUP_GOOGLE_SHEETS.md`](SETUP_GOOGLE_SHEETS.
 
 ### Data and technical notes
 
-The Apps Script creates these tabs: `accounts`, `journal`, `transfers`, `statements`, `statementLines`, `recurring`, `policies`, `tax`, `valuations`, `points`, `archives`, `sourceChecks`, `changeLog`, and `cardGuide`. The `record_json` column preserves the complete app record. The app is the source for each sync: it replaces rows in app-managed tabs with a full browser snapshot and does not merge Sheet edits back into the app. The script runs against the user's own spreadsheet under the user's own account; this repository contains no user Sheet URL or private key.
+The Apps Script creates these tabs: `accounts`, `journal`, `transfers`, `statements`, `statementLines`, `recurring`, `policies`, `tax`, `valuations`, `points`, `archives`, `sourceChecks`, `changeLog`, and `cardGuide`. The `record_json` column preserves each complete app record. Apps Script checks all serialized records and fields before writing; records above 45,000 characters are rejected before any Sheet tab is changed because Google Sheets limits a cell to 50,000 characters. The app is the source for each sync: it replaces rows in app-managed tabs with a full browser snapshot and does not merge Sheet edits back into the app. The script runs against the user's own spreadsheet under the user's own account; this repository contains no user Sheet URL or private key.
 
 Apps Script Content Service responses can redirect to a one-time `script.googleusercontent.com` URL, and documented JSONP is intended for read-only, non-sensitive output. This project uses an Apps Script HTML Service bridge for data transfer instead of placing financial records in a URL or relying on a direct cross-origin JSON response. See Google's [Content Service guide](https://developers.google.com/apps-script/guides/content), [Web Apps guide](https://developers.google.com/apps-script/guides/web), and [HTML Service guide](https://developers.google.com/apps-script/guides/html).
 
@@ -198,6 +200,8 @@ Ledgerly 是一個可重用的個人理財工作區，初始資料為空白。�
 - **Google 試算表複製：** 先預覽由應用程式管理的分頁及列數、匯出備份，再明確確認覆寫。離線時仍可使用；同步失敗時會嘗試還原所有原有分頁；若還原也失敗，畫面會明確提示。同步失敗不會清除本機資料。
 - **無障礙設計：** 大字模式、較高文字對比、較大的觸控範圍、清晰鍵盤焦點、跳至主要內容連結，以及不需左右捲動的手機版導覽。
 - **語言：** 應用程式介面支援英文及繁體中文。
+
+**公開示範提醒：** GitHub Pages 只供空白示範使用。請勿輸入真實財務資料或貼上含 `?fmkey=` 的私人同步網址。同一瀏覽器設定檔中，同一來源的頁面可能共用本機儲存資料。
 
 ### 開始使用
 
@@ -355,6 +359,6 @@ Ledgerly 是一個可重用的個人理財工作區，初始資料為空白。�
 
 ### 資料及技術說明
 
-Apps Script 會建立以下分頁：`accounts`、`journal`、`transfers`、`statements`、`statementLines`、`recurring`、`policies`、`tax`、`valuations`、`points`、`archives`、`sourceChecks`、`changeLog` 及 `cardGuide`。`record_json` 欄會保留完整應用程式紀錄。每次同步都以瀏覽器快照取代應用程式管理分頁的列；試算表中的編輯不會合併回應用程式。Apps Script 會以使用者自己的帳戶操作其試算表；本 repository 不會保存使用者的試算表網址或私人金鑰。
+Apps Script 會建立以下分頁：`accounts`、`journal`、`transfers`、`statements`、`statementLines`、`recurring`、`policies`、`tax`、`valuations`、`points`、`archives`、`sourceChecks`、`changeLog` 及 `cardGuide`。`record_json` 欄會保留每筆完整應用程式紀錄。Apps Script 會在寫入前檢查所有序列化紀錄及欄位；超過 45,000 字元的紀錄會在更改任何試算表分頁前被拒絕，因為 Google 試算表單格上限為 50,000 字元。每次同步都以瀏覽器快照取代應用程式管理分頁的列；試算表中的編輯不會合併回應用程式。Apps Script 會以使用者自己的帳戶操作其試算表；本 repository 不會保存使用者的試算表網址或私人金鑰。
 
 Apps Script Content Service 的回應可能重新導向至一次性 `script.googleusercontent.com` 網址；官方文件所述 JSONP 適用於唯讀且非敏感的輸出。本專案使用 Apps Script HTML Service bridge 傳輸資料，不會把財務紀錄放在網址中，也不依賴直接跨來源 JSON 回應。Google 官方說明：[Content Service](https://developers.google.com/apps-script/guides/content)、[Web Apps](https://developers.google.com/apps-script/guides/web) 及 [HTML Service](https://developers.google.com/apps-script/guides/html)。

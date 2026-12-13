@@ -93,3 +93,31 @@ test('Chinese mode supplies Chinese status labels and keeps public defaults unse
   assert.match(markup, /未選擇/);
   assert.match(markup, /暫無已核實的現行優惠/);
 });
+
+
+test('EarnMore retail matching excludes the separate online-shopping category', () => {
+  assert.equal(matchesOffer({ category: 'General local retail' }, 'retail', {}), true);
+  assert.equal(matchesOffer({ category: 'Shopping' }, 'retail', {}), true);
+  assert.equal(matchesOffer({ category: 'Online shopping' }, 'retail', {}), false);
+  assert.equal(matchesOffer({ category: 'Online shopping' }, 'online', {}), true);
+});
+
+test('Citi Monday offer includes HKTVmall purchases and excludes the named payment channels', () => {
+  const monday = '2026-12-14';
+  assert.equal(matchesOffer({ date: monday, merchant: 'HKTVmall', category: 'Shopping' }, 'hktvmall-monday', {}), true);
+  assert.equal(matchesOffer({ date: monday, merchant: 'Other shop', description: 'PayAll' }, 'hktvmall-monday', {}), false);
+  assert.equal(matchesOffer({ date: monday, merchant: 'Citi HKTVmall Card Payment Channel' }, 'hktvmall-monday', {}), false);
+  assert.equal(matchesOffer({ date: monday, merchant: 'HKTV Pay' }, 'hktvmall-monday', {}), false);
+  assert.equal(matchesOffer({ date: monday, merchant: 'HKTVmall', channel: 'Citi HKTVmall Card Payment Channel' }, 'hktvmall-monday', {}), false);
+});
+
+test('CCB TRAVO calculator applies the user-supplied cap across the half-year, not one quarter', () => {
+  sandbox.window.LedgerI18n.language = 'en';
+  const state = stateWithJournal([
+    { id: 'jan', cardAccountId: 'card-1', kind: 'Expense', date: '2026-01-15', currency: 'HKD', amount: 10000, category: 'Overseas spending' },
+    { id: 'apr', cardAccountId: 'card-1', kind: 'Expense', date: '2026-04-15', currency: 'HKD', amount: 10000, category: 'Overseas spending' },
+  ]);
+  const html = segmentCalc('ccb-travo', 'overseas', 10000, '2026-05', { accountMap: { 'ccb-travo': 'card-1' } }, state);
+  assert.match(html, /Within cap: HK\$5,000\.00 × 2\.05%/);
+  assert.match(html, /Over cap: HK\$5,000\.00/);
+});

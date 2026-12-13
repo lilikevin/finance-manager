@@ -120,8 +120,9 @@ function syncFinanceManager(payload, suppliedKey, expectedSheetCounts, expectedS
     const snapshots = verifyPreviewSnapshot_(spreadsheet, expectedSheetCounts, expectedSignatures);
     // Validate every row before the first destructive write.
     REQUIRED_TABS.forEach(function(name) {
-      payload[name].forEach(function(record) {
+      payload[name].forEach(function(record, index) {
         if (!record || typeof record !== 'object' || Array.isArray(record)) throw new Error('A record in tab "' + name + '" is not a valid item. Nothing was written.');
+        validateRecordSize_(name, index, record);
       });
     });
     let total = 0;
@@ -202,6 +203,15 @@ function restoreSheetSnapshot_(sheet, snapshot) {
   sheet.clearContents();
   sheet.getRange(1, 1, height, width).setValues(paddedValues);
   if (paddedFormulas.some(function(row) { return row.some(Boolean); })) sheet.getRange(1, 1, height, width).setFormulas(paddedFormulas);
+}
+
+function validateRecordSize_(tabName, index, record) {
+  const json = JSON.stringify(record);
+  if (json.length > 45000) throw new Error('A record in tab "' + tabName + '" (row ' + (index + 1) + ') is too large for one Google Sheets cell (' + json.length + ' characters). Nothing was written. Export the full workspace backup and reduce or split this record before syncing.');
+  Object.keys(record).forEach(function(field) {
+    const value = safeCell_(record[field]);
+    if (typeof value === 'string' && value.length > 45000) throw new Error('Field "' + field + '" in tab "' + tabName + '" (row ' + (index + 1) + ') is too large for one Google Sheets cell. Nothing was written.');
+  });
 }
 
 function writeRecords_(sheet, records) {

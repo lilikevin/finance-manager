@@ -12,3 +12,8 @@ Thumbs.db
 *.qif
 *.mt940
 *.jsonl
+
+# App-generated personal workspace exports
+ledgerly-workspace-backup-*.json
+ledgerly-unsaved-recovery-*.json
+ledgerly-original-storage-*.txt
