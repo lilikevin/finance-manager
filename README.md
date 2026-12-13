@@ -4,6 +4,8 @@
 
 Ledgerly is a reusable personal-finance workspace that starts with empty data. It runs in a browser, stores records in that browser, and can copy a full workspace snapshot to a Google Sheet owned by the user. This repository contains application structure and instructions only; never add personal financial records, private deployment URLs, access keys, or exported backups.
 
+**Regional scope:** The author designed Ledgerly around the Hong Kong context, including Hong Kong financial products, terminology, and common practices. Before using it elsewhere, localize and verify the applicable products, currencies, payment channels, dates, tax rules, terminology, and legal or regulatory requirements. Do not rely on the Hong Kong credit-card guide outside Hong Kong without reviewing and replacing its references.
+
 ### Features
 
 - **Overview and accounts:** Track account labels, types, currencies, and totals for deposits, credit cards, mortgages, insurance, investments, retirement accounts, and wallets. No account or card numbers are needed.
@@ -187,6 +189,8 @@ Apps Script Content Service responses can redirect to a one-time `script.googleu
 ## 繁體中文
 
 Ledgerly 是一個可重用的個人理財工作區，初始資料為空白。它在瀏覽器中運作，將資料保存在該瀏覽器，並可把完整工作區快照複製到使用者自己的 Google 試算表。本 repository 只包含應用程式結構和操作說明；切勿加入個人財務紀錄、私人部署網址、存取金鑰或匯出備份。
+
+**地區背景：** 作者以香港的金融產品、用語及常見做法作為 Ledgerly 的設計背景。在其他地方使用前，請按當地情況本地化並核實適用的金融產品、幣別、付款渠道、日期、稅務規則、用語及法律或監管要求。未經檢視及替換前，不要在香港以外直接依賴香港信用卡指南的資料。
 
 ### 功能
 

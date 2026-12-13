@@ -7,6 +7,8 @@ description: Reproduce a privacy-preserving personal finance workflow from user-
 
 Use this skill to carry out the user's requested personal-finance workflow with the Ledgerly browser app when available, or with a transparent table/CSV workflow otherwise. This is a bookkeeping workflow, not financial advice, a bank connection, or an independent source of financial truth. Start with an empty workspace; never seed sample amounts or transactions.
 
+**Regional scope:** The author designed Ledgerly and this workflow around the Hong Kong context, including local financial products, terminology, and common practices. For use elsewhere, localize and verify the relevant products, currencies, payment channels, dates, tax rules, terminology, and legal or regulatory requirements before relying on the workflow. Treat the repository's Hong Kong credit-card references as inapplicable unless they have been reviewed and replaced for the user's region.
+
 ## 1. Privacy, safety, and authority
 
 - Treat statements, wallet exports, tax and insurance records, balances, valuations, and daily records as sensitive. Use only files or values the user intentionally provides for the requested task.
@@ -102,7 +104,7 @@ For each request:
 
 ## 9. Use with this repository
 
-Import this `SKILL.md` into the user's assistant Skills/custom-instructions area, or provide the file directly if import is unavailable. Open `index.html` in a current browser to use the local workspace. The app starts empty, persists in that browser's `localStorage`, supports English and Traditional Chinese, imports CSV statement/wallet records, and exports monthly detail as CSV. The user may configure the optional Google Sheets bridge using `SETUP_GOOGLE_SHEETS.md`; keep the URL and private key in the user's browser only. Never paste them into this skill, a public issue, or a commit. This skill defines portable operating rules; the assistant still needs task-relevant user-provided files and must follow the privacy, matching, review, and archive controls above.
+Import this `SKILL.md` into the user's assistant Skills/custom-instructions area, or provide the file directly if import is unavailable. Open `index.html` in a current browser to use the local workspace. The app starts empty, persists in that browser's `localStorage`, supports English and Traditional Chinese, imports CSV statement/wallet records, and exports monthly detail as CSV. The user may configure the optional Google Sheets bridge using `SETUP_GOOGLE_SHEETS.md`; keep the URL and private key in the user's browser only. Never paste them into this skill, a public issue, or a commit. This skill defines portable operating rules; the assistant still needs task-relevant user-provided files and must follow the privacy, matching, review, and archive controls above. Apply the regional-scope notice at the beginning of this skill before using local card, tax, product, or regulatory guidance.
 
 
 ## 10. Hong Kong credit-card guide and quota estimates
