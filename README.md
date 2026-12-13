@@ -16,7 +16,7 @@ Ledgerly is a reusable personal-finance workspace that starts with empty data. I
 - **Monthly close:** Check every expected account/statement as Imported, Missing, or Excluded. Exclusion requires a reason. Missing sources, unlinked reconciliation statuses, unclassified entries, and missing base-currency rates block close. A month with no journal transactions cannot be archived. The CSV includes source and statement-line rows plus the exchange rate and converted amount used for each journal total.
 - **Google Sheets copy:** Preview the app-managed tabs and row counts, export a backup, and explicitly confirm before overwriting. The app remains usable offline; failed syncs do not clear local data.
 - **Accessibility:** Large-text mode, higher-contrast text, larger touch targets, visible keyboard focus, a skip link, and mobile navigation that wraps without horizontal scrolling.
-- **Credit Card Guide:** A new generic Hong Kong card reference covers 14 products, category recommendations, card-specific terms, expiry/pending flags, DCC/CBF notes, and an estimate-only offer-quota tracker. No cards are preselected. Users can select held cards, link credit-card accounts, edit reference terms, set their own Visa Signature bonus category, and use a cap-segmented calculator. The Red designated-merchant counter matches the Merchant field without regard to letter case. Miles are compared using the stated HK$0.10-per-mile assumption; issuer records prevail over app estimates.
+- **Credit Card Guide:** A new generic Hong Kong card reference covers 14 products, category recommendations, card-specific terms, expiry/pending flags, DCC/CBF notes, and an estimate-only offer-quota tracker. The SC A. Point AlipayHK cross-border offer has a 600,000 bonus-point tracker for the supplied end date of 2027-02-28; the 2026-12-01 start is inferred from the prior offer end. The issuer page confirms the 18X/20X earn and cross-border method, but linked detailed terms still show the previous offer ending 2026-11-30, so the renewal date/cap remain explicitly user-provided pending updated issuer terms. No cards are preselected. Users can select held cards, link credit-card accounts, edit reference terms, set their own Visa Signature bonus category, and use a cap-segmented calculator. The Red designated-merchant counter matches the Merchant field without regard to letter case. Miles are compared using the stated HK$0.10-per-mile assumption; issuer records prevail over app estimates.
 - **Language:** The app interface supports English and Traditional Chinese, including the card guide.
 
 ### Start using the app
@@ -44,7 +44,7 @@ Ledgerly is a reusable personal-finance workspace that starts with empty data. I
 11. Treat all counters as estimates. Issuer statements and offer records decide the final eligible spend and rewards.
 12. For overseas purchases, choose the merchant’s local currency rather than HKD to avoid DCC. Check your issuer’s current cross-border fee schedule. Quota warnings appear at 80%; 100% is marked exhausted.
 
-The public reference is dated **2026-12-13**. Promotions show their known expiry dates. Terms with no confirmed renewal stay marked as pending or unverified. The +FUN Dollars education promotion on the Hang Seng CUHK Credit Card is supplied reference data; its 2027 renewal is unannounced.
+The public reference is dated **2026-12-13**. Promotions show their known expiry dates. The A. Point renewed cross-border period/cap are user-provided: tracker period assumption 2026-12-01 to 2027-02-28 (start inferred from the previous period), cap 600,000 bonus points, or about HK$33,333 spend. Standard Chartered’s linked terms still show the prior period ending 2026-11-30, so check issuer terms when updated. The +FUN Dollars education promotion on the Hang Seng CUHK Credit Card is supplied reference data; its 2027 renewal is unannounced.
 
 ### Wallet imports, duplicate review, and matching
 
@@ -195,7 +195,7 @@ Ledgerly 是一個可重用的個人理財工作區，初始資料為空白。�
 - **週期支出：** 按需要產生到期記錄。與預期金額相差 10% 或以下時，可自動記錄為待對帳；相差超過 10% 時必須明確確認。預期金額為 0 時，不論實際金額為何都必須明確覆核確認；非零預期金額的差異在 10% 內才可自動記錄。系統會阻止提早產生或重複產生同一期記錄。
 - **保險及估值：** 記錄續保及保費提醒，以及不含地址的估值歷史。「銀行提供」代表使用者從其他地方取得後自行記錄的估值；並非即時連接銀行。
 - **稅務、月結單及積分：** 追蹤課稅期間、月結單日期及信用卡積分到期日。
-- **信用卡消費指南：** 以 14 張香港信用卡的公開產品資料比較類別回贈、優惠上限、到期日、DCC／CBF 提示及估算額度。持卡選擇、帳戶連結及 Visa Signature 自選類別預設留空；恒生中大教育優惠標明為用戶提供、未經核實。
+- **信用卡消費指南：** 以 14 張香港信用卡的公開產品資料比較類別回贈、優惠上限、到期日、DCC／CBF 提示及估算額度。渣打 A. Point 經 AlipayHK 跨境優惠設有 600,000 額外積分計數器；推廣結束日 2027-02-28 由用戶提供，開始日 2026-12-01 按舊優惠翌日推算。官方網頁確認 18X／20X 及跨境付款方式，但連結的詳細條款仍顯示舊優惠於 2026-11-30 屆滿，故續期日期／上限明確標示為用戶提供，等待官方更新。持卡選擇、帳戶連結及 Visa Signature 自選類別預設留空；恒生中大教育優惠標明為用戶提供、未經核實。
 - **月結：** 檢查每個預期帳戶／月結單是否「已匯入」、「缺少」或「已排除」。排除必須填寫原因。缺少來源、未建立月結單連結、待處理的匯入覆核列、分類未完成或缺少本位幣匯率都會阻止封存；沒有記帳交易時不建立空封存。CSV 會包含來源與月結單明細，以及摘要換算所用的匯率和本位幣金額。
 - **Google 試算表複製：** 先預覽由應用程式管理的分頁及列數、匯出備份，再明確確認覆寫。離線時仍可使用；同步失敗時會嘗試還原所有原有分頁；若還原也失敗，畫面會明確提示。同步失敗不會清除本機資料。
 - **無障礙設計：** 大字模式、較高文字對比、較大的觸控範圍、清晰鍵盤焦點、跳至主要內容連結，以及不需左右捲動的手機版導覽。
@@ -226,7 +226,7 @@ Ledgerly 是一個可重用的個人理財工作區，初始資料為空白。�
 11. 所有額度均為估算。最終合資格消費及獎賞以發卡機構紀錄為準。
 12. 海外消費請選擇商戶當地貨幣，不要選港元，以避免動態貨幣兌換（DCC）。請查看信用卡最新的跨境費用。額度使用達八成會提醒，達上限會顯示已用完。
 
-公開參考資料日期為 **2026-12-13**。限時優惠列出已知屆滿日期；未公布續期的條款會標示為待公布或未核實。恒生香港中文大學信用卡 +FUN Dollars 教育優惠屬用戶提供的參考資料；2027年續期未公布。
+公開參考資料日期為 **2026-12-13**。A. Point 續期追蹤器採用用戶提供的結束日 2027-02-28；開始日 2026-12-01 按舊優惠翌日推算。上限為 600,000 額外積分，約相當於 HK$33,333 消費。渣打官方網頁確認 18X／20X 及跨境付款方式，但連結的詳細條款仍顯示舊優惠於 2026-11-30 屆滿，因此續期日期及上限仍標示為用戶提供，請待官方更新後核對。其他未公布續期條款會標示為待公布或未核實。恒生香港中文大學信用卡 +FUN Dollars 教育優惠屬用戶提供的參考資料；2027年續期未公布。
 
 
 ### 電子錢包匯入、重複檢查及配對
