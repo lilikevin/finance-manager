@@ -9,6 +9,7 @@ Ledgerly is a reusable personal-finance workspace that starts with empty data. I
 ### Features
 
 - **Overview and accounts:** Track account labels, types, currencies, and totals for deposits, credit cards, mortgages, insurance, investments, retirement accounts, and wallets. No account or card numbers are needed.
+- **Confirmed and estimated balances:** Save each account's last confirmed balance and date. The app separately estimates a dated balance from linked journal entries and transfers after that date. Card and mortgage balances use positive amounts owed: purchases add to the balance, while refunds and repayments reduce it. Wallet spending reduces a wallet balance. Estimates skip mismatched currencies and never count statement lines as extra transactions.
 - **Daily Journal:** Use Quick entry for a shorter form with today's date and remembered preferences. Optional fields stay out of the way. Statement matching uses date, amount, channel, and currency; it auto-matches only unique one-to-one candidates. Ambiguous rows are left for review, and already-paired entries cannot be reused.
 - **Income and expenses:** Review totals by category and currency. Unlike currencies are never added together.
 - **Wallet imports and matching:** Date/amount/currency collisions are never silently discarded. Skipped rows stay in a visible review list with the possible duplicate, source, and merchant; confirm or restore each row. Source/aggregator and final merchant are stored separately. AlipayHK and WeChat Pay lines auto-match only when date, amount, currency, wallet account, and merchant are compatible and the pair is unique; ambiguous or different-merchant cases require manual review. KPAY/KPayHKG* is a card-payment gateway, not a wallet; its merchant after `*` is retained as the direct card-spending merchant/category. OCL*OCTOPUS top-ups are transfers between a credit-card account and an Octopus wallet, never expenses. Only AlipayHK*, WeChat Pay, PAYME, and OCL*OCTOPUS are treated as wallet-related.
@@ -28,6 +29,21 @@ Ledgerly is a reusable personal-finance workspace that starts with empty data. I
 3. Choose the base currency in **Settings / Sync**. New record forms use it as their currency default; quick-entry and income/expense forms use today's date by default.
 4. Use Quick entry for daily records. Cancel or close a dialog with its top-right X at any time; closing does not trigger required-field validation.
 5. Keep your browser profile under your control. Browser `localStorage` is not encrypted.
+
+### Confirmed balances and statement reconciliation
+
+1. Open **Accounts** and choose **Add account**.
+2. Enter a non-identifying account label, type, currency, last confirmed balance, and the date shown on the statement or when you checked the balance.
+3. Save the account. The **Last confirmed** amount and date remain separate from the **Estimated balance** and its **Estimate as of** date.
+4. When adding or importing a journal entry, choose the account under **Balance account (optional)**. Leave it blank if you do not know which account changed; that entry will not affect an account estimate.
+5. For a deposit or wallet, recorded expenses reduce the estimate and recorded income increases it. For a credit card or mortgage, expenses increase the amount owed, while income/refunds and repayments reduce it.
+6. Record an internal transfer or card repayment once in **Transfers**. Its two linked sides affect the relevant account estimates without becoming income or expense.
+7. When a statement arrives, import its transaction rows as statement evidence. The app matches unique compatible rows by date, amount, currency, channel, and known account/wallet identity. Ambiguous rows stay for review.
+8. Do not add a second journal entry for a transaction already entered from a message, receipt, or daily note. Compare date, amount, currency, channel, and account first. Cancel a suspected duplicate, then match the statement line to the existing journal entry.
+9. If the CSV includes `closing_balance` (or `statement_balance` / `ending_balance`), `balance_date` (or `statement_date` / `as_of_date`), and a known account, the app checks the currency and compares the closing figure with the estimate. It then saves that statement balance as the new confirmed anchor. Repeated values are accepted only when amount, date, currency, and account agree.
+10. Review any displayed difference. Add a missing transaction or check for fees, interest, refunds, or timing differences. The app records the difference for review instead of silently changing recorded transactions.
+11. Enter a reason when marking a difference reviewed. After confirming a new balance, later estimates start from that balance and date.
+12. If the closing amount, date, account, or currency conflicts within the file, or the statement is older than the current confirmed balance, the app does not replace the anchor. Check the statement and enter the confirmed figure from **Accounts** only when appropriate.
 
 **Public demo warning:** GitHub Pages is for an empty demonstration only. Do not enter real financial data or paste a private sync URL containing `?fmkey=` into the public demo. Browser data is stored locally and is not uploaded to GitHub; pages on the same origin in the same browser profile may share that local storage.
 
@@ -195,6 +211,7 @@ Ledgerly 是一個可重用的個人理財工作區，初始資料為空白。�
 ### 功能
 
 - **總覽及帳戶：** 以非識別性名稱、類型、幣別及總額管理存款、信用卡、按揭、保險、投資、退休帳戶及電子錢包。不需要帳戶或信用卡號碼。
+- **已確認及估算餘額：** 為每個帳戶記下最近一次已確認的餘額及日期。程式會另外根據該日之後已連結的記帳及轉帳，估算指定日期的餘額。信用卡及按揭以正數表示欠款：消費會增加欠款，退款及還款會減少欠款。錢包消費會減少錢包餘額。幣別不符的項目不會計算；月結單明細只作證據，不會當成另一筆交易。
 - **每日記帳：** 使用快速記帳開啟精簡表單，預設今天日期及最近使用的偏好；選填欄位不會阻礙操作。月結單配對使用日期、金額、渠道及幣別，只會自動配對唯一的一對一候選；模糊候選會保留人工檢查，手動配對時須選擇明細，不會因此新增第二筆交易。已配對記帳也不能重複連結。
 - **收入及支出：** 按類別和幣別查看總額，不會把不同幣別直接相加。
 - **電子錢包匯入及配對：** 日期、金額及幣別相同的碰撞不會靜默略過；檢查清單會顯示來源、商戶及可能的原有紀錄，讓使用者逐筆確認或還原。來源／聚合平台和實際商戶分開保存。AlipayHK 及 WeChat Pay 只有在日期、金額、幣別、錢包帳戶及商戶相容，且只有一個候選時才會自動配對；商戶不同或候選模糊時交由人工判斷。KPAY/KPayHKG* 是支付閘道，星號後為直接信用卡消費商戶；OCL*OCTOPUS 增值則是信用卡至八達通的轉帳，不是支出。
@@ -216,6 +233,21 @@ Ledgerly 是一個可重用的個人理財工作區，初始資料為空白。�
 3. 在「設定／同步」選擇總額本位幣。新紀錄表單會預設使用本位幣；快速記帳及收入／支出表單會預設今天日期。
 4. 使用「快速記帳」輸入每日資料。任何時候都可以按「取消」或右上角 X 關閉對話框；關閉時不會觸發必填欄位驗證錯誤。
 5. 請使用自己控制的瀏覽器及使用者設定檔。瀏覽器 `localStorage` 未加密。
+
+### 已確認餘額及月結單核對
+
+1. 開啟「**帳戶**」，按「**新增帳戶**」。
+2. 輸入不含個人識別資料的帳戶名稱、類型、幣別、最近確認餘額，以及月結單所示日期或你檢查餘額的日期。
+3. 儲存帳戶。「**已確認餘額**」及日期會與「**估算餘額**」及「**估算截至**」日期分開顯示。
+4. 新增或匯入記帳時，在「**計入餘額的帳戶（選填）**」選擇帳戶。不確定是哪個帳戶時可留空；該筆記帳便不會影響帳戶估算。
+5. 存款或錢包的支出會減少估算，收入會增加估算。信用卡或按揭的支出會增加欠款，收入／退款及還款會減少欠款。
+6. 內部轉帳或信用卡還款只需在「**轉帳**」記錄一次。程式會以同一筆已連結紀錄更新相關帳戶估算，不會當作收入或支出。
+7. 收到月結單後，匯入交易明細作為對帳證據。程式會按日期、金額、幣別、渠道及已知帳戶／錢包資料，配對唯一而相符的紀錄；有多個可能時會留待檢查。
+8. 如你已用對話、收據或每日筆記記下某筆交易，不要再新增一筆。先比較日期、金額、幣別、渠道及帳戶。如可能是重複項目，請取消新增，再把月結單明細配對至原有記帳。
+9. CSV 可使用 `closing_balance`（或 `statement_balance`／`ending_balance`）、`balance_date`（或 `statement_date`／`as_of_date`）及已識別帳戶。程式會檢查幣別，並將月結單結餘與估算比較，再儲存為新的已確認基準。重複出現的結餘只會在金額、日期、幣別及帳戶均相同時接受。
+10. 檢查畫面顯示的差額。補記漏掉的交易，或檢查手續費、利息、退款及入帳時間差異。程式會列出差額供你處理，不會靜靜改動交易紀錄。
+11. 填寫檢查原因，才可標記差額已檢查。確認新餘額後，之後的估算會由新餘額及日期開始。
+12. 如檔案內的結餘、日期、帳戶或幣別互有衝突，或月結單日期早於目前已確認餘額日期，程式不會取代確認基準。請先檢查月結單，再視乎情況到「帳戶」輸入已確認數字。
 
 ### 信用卡消費指南
 
