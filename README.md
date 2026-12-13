@@ -178,6 +178,8 @@ The detailed standalone guide is [`SETUP_GOOGLE_SHEETS.md`](SETUP_GOOGLE_SHEETS.
 
 The Apps Script creates these tabs: `accounts`, `journal`, `transfers`, `statements`, `statementLines`, `recurring`, `policies`, `tax`, `valuations`, `points`, `archives`, `sourceChecks`, `changeLog`, and `cardGuide`. The `record_json` column preserves each complete app record. Apps Script checks all serialized records and fields before writing; records above 45,000 characters are rejected before any Sheet tab is changed because Google Sheets limits a cell to 50,000 characters. The app is the source for each sync: it replaces rows in app-managed tabs with a full browser snapshot and does not merge Sheet edits back into the app. The script runs against the user's own spreadsheet under the user's own account; this repository contains no user Sheet URL or private key.
 
+Local-storage safety: if the saved browser workspace cannot be read as an object holding the expected collections, the app keeps the original text in `localStorage` under `ledgerly.finance.v1.corrupt-<timestamp>`, shows a recovery screen, and blocks every save (so the unreadable copy is never overwritten) until you export the raw data, import a valid workspace backup, or confirm starting fresh. If a save fails because browser storage is full or blocked, a bilingual banner appears, nothing claims to have been saved, and a record dialog stays open with your entries while the unfinished row is rolled back.
+
 Apps Script Content Service responses can redirect to a one-time `script.googleusercontent.com` URL, and documented JSONP is intended for read-only, non-sensitive output. This project uses an Apps Script HTML Service bridge for data transfer instead of placing financial records in a URL or relying on a direct cross-origin JSON response. See Google's [Content Service guide](https://developers.google.com/apps-script/guides/content), [Web Apps guide](https://developers.google.com/apps-script/guides/web), and [HTML Service guide](https://developers.google.com/apps-script/guides/html).
 
 ---
@@ -360,5 +362,7 @@ Ledgerly 是一個可重用的個人理財工作區，初始資料為空白。�
 ### 資料及技術說明
 
 Apps Script 會建立以下分頁：`accounts`、`journal`、`transfers`、`statements`、`statementLines`、`recurring`、`policies`、`tax`、`valuations`、`points`、`archives`、`sourceChecks`、`changeLog` 及 `cardGuide`。`record_json` 欄會保留每筆完整應用程式紀錄。Apps Script 會在寫入前檢查所有序列化紀錄及欄位；超過 45,000 字元的紀錄會在更改任何試算表分頁前被拒絕，因為 Google 試算表單格上限為 50,000 字元。每次同步都以瀏覽器快照取代應用程式管理分頁的列；試算表中的編輯不會合併回應用程式。Apps Script 會以使用者自己的帳戶操作其試算表；本 repository 不會保存使用者的試算表網址或私人金鑰。
+
+本機儲存保護：如已儲存的瀏覽器工作區無法讀取為含預期集合的物件，程式會把原始文字保留在 `localStorage` 的 `ledgerly.finance.v1.corrupt-<時間戳>`，顯示修復畫面並阻止所有寫入（不會覆寫無法讀取的副本），直至你匯出原始資料、匯入有效的工作區備份或確認重新開始。如因瀏覽器儲存空間已滿或被封鎖而寫入失敗，畫面會顯示中英雙語提示，不會聲稱已儲存，紀錄對話框會保持開啟並保留你輸入的內容，同時撤回未完成的紀錄。
 
 Apps Script Content Service 的回應可能重新導向至一次性 `script.googleusercontent.com` 網址；官方文件所述 JSONP 適用於唯讀且非敏感的輸出。本專案使用 Apps Script HTML Service bridge 傳輸資料，不會把財務紀錄放在網址中，也不依賴直接跨來源 JSON 回應。Google 官方說明：[Content Service](https://developers.google.com/apps-script/guides/content)、[Web Apps](https://developers.google.com/apps-script/guides/web) 及 [HTML Service](https://developers.google.com/apps-script/guides/html)。

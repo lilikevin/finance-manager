@@ -100,16 +100,45 @@ test('EarnMore retail matching excludes the separate online-shopping category', 
   assert.equal(matchesOffer({ category: 'General local retail' }, 'retail', {}), true);
   assert.equal(matchesOffer({ category: 'Shopping' }, 'retail', {}), true);
   assert.equal(matchesOffer({ category: 'Online shopping' }, 'retail', {}), false);
+  assert.equal(matchesOffer({ category: 'Online Shopping' }, 'retail', {}), false);
+  assert.equal(matchesOffer({ category: '網上購物' }, 'retail', {}), false);
   assert.equal(matchesOffer({ category: 'Online shopping' }, 'online', {}), true);
+  assert.equal(matchesOffer({ category: '網上購物' }, 'online', {}), true);
+});
+
+test('EarnMore retail cap counter leaves online-shopping spend out of the HK$150,000 tier', () => {
+  sandbox.window.LedgerI18n.language = 'en';
+  const state = stateWithJournal([
+    { id: 'online', cardAccountId: 'card-1', kind: 'Expense', date: '2026-07-10', currency: 'HKD', amount: 149900, category: 'Online shopping' },
+    { id: 'retail', cardAccountId: 'card-1', kind: 'Expense', date: '2026-07-11', currency: 'HKD', amount: 100, category: 'General local retail' },
+  ]);
+  const html = segmentCalc('earnmore', 'retail', 200, '2026-07', { accountMap: { earnmore: 'card-1' } }, state);
+  assert.match(html, /Within cap: HK\$200\.00 × 2\.00%/);
+  assert.match(html, /Cap used before this purchase: HK\$100\.00 \/ HK\$150,000\.00/);
+  assert.match(html, /Estimated reward: HK\$4\.00/);
 });
 
 test('Citi Monday offer includes HKTVmall purchases and excludes the named payment channels', () => {
   const monday = '2026-12-14';
   assert.equal(matchesOffer({ date: monday, merchant: 'HKTVmall', category: 'Shopping' }, 'hktvmall-monday', {}), true);
+  assert.equal(matchesOffer({ date: monday, merchant: 'HKTVmall', category: 'Online shopping', channel: 'Credit card' }, 'hktvmall-monday', {}), true);
+  assert.equal(matchesOffer({ date: '2026-12-13', merchant: 'HKTVmall', category: 'Shopping' }, 'hktvmall-monday', {}), false);
   assert.equal(matchesOffer({ date: monday, merchant: 'Other shop', description: 'PayAll' }, 'hktvmall-monday', {}), false);
   assert.equal(matchesOffer({ date: monday, merchant: 'Citi HKTVmall Card Payment Channel' }, 'hktvmall-monday', {}), false);
+  assert.equal(matchesOffer({ date: monday, merchant: 'HKTVmall', description: 'Citi HKTVmall Card Payment Channel' }, 'hktvmall-monday', {}), false);
   assert.equal(matchesOffer({ date: monday, merchant: 'HKTV Pay' }, 'hktvmall-monday', {}), false);
+  assert.equal(matchesOffer({ date: monday, merchant: 'hktvpay' }, 'hktvmall-monday', {}), false);
   assert.equal(matchesOffer({ date: monday, merchant: 'HKTVmall', channel: 'Citi HKTVmall Card Payment Channel' }, 'hktvmall-monday', {}), false);
+});
+
+test('Citi HKTVmall copy states that Monday spend includes HKTVmall and only the named channels are excluded', () => {
+  const card = guide.reference.cards.find(x => x.id === 'citi-hktvmall');
+  assert.match(card.bonus, /includes HKTVmall purchases/);
+  assert.match(card.bonus, /Citi HKTVmall Card Payment Channel and HKTV Pay are excluded/);
+  assert.doesNotMatch(card.bonus, /Monday other eligible spend/);
+  const category = guide.reference.categories.find(x => x.id === 'hktvmall');
+  assert.match(category.reward, /including HKTVmall purchases/);
+  assert.match(category.rewardZh, /包括 HKTVmall 購物/);
 });
 
 test('CCB TRAVO calculator applies the user-supplied cap across the half-year, not one quarter', () => {
