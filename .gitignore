@@ -12,8 +12,12 @@ Thumbs.db
 *.qif
 *.mt940
 *.jsonl
+*.json
 
-# App-generated personal workspace exports
-ledgerly-workspace-backup-*.json
-ledgerly-unsaved-recovery-*.json
-ledgerly-original-storage-*.txt
+# App-generated personal workspace exports and statement detail.
+# No .json file is tracked in this repository; ignoring them keeps an exported
+# backup from ever being committed here or served from GitHub Pages.
+ledgerly-workspace-backup*
+ledgerly-unsaved-recovery*
+ledgerly-original-storage*
+finance-detail-*
