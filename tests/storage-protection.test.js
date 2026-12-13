@@ -20,12 +20,15 @@ test('corrupt storage is preserved under a timestamped backup key before any res
   assert.match(app, /storageRecovery\.backupKey\?`<p><strong>Preserved copy/);
 });
 
-test('recovery view offers export, retry, start-fresh and a valid-backup import that unlocks saving', () => {
+test('recovery view offers export, retry, start-fresh and only unlocks after a saved backup import', () => {
   assert.match(app, /Export raw corrupt data \/ 匯出損壞原始資料/);
   assert.match(app, /Start fresh \(clear corrupt state\)/);
   assert.match(app, /Import a valid backup \/ 匯入有效備份/);
-  assert.match(app, /if\(fromRecovery\)\{storageRecovery\.required=false/);
+  assert.match(app, /if\(fromRecovery\)storageRecovery\.required=false/);
   assert.match(app, /restoreWorkspaceFile\(e\.target\.files\?\.\[0\],storageRecovery\.required\)/);
+  assert.match(app, /if\(!save\(\)\)\{\s*state=previousState;\s*storageRecovery=previousRecovery;\s*if\(fromRecovery\)recoveryView\(\)/);
+  assert.match(app, /storageRecovery\.required=false;storageRecovery\.raw=null;storageRecovery\.backupKey='';storageRecovery\.error='';/);
+  assert.ok(app.indexOf("if(!save()){") < app.indexOf("storageRecovery.required=false;storageRecovery.raw=null;storageRecovery.backupKey='';storageRecovery.error='';"));
 });
 
 test('storage write failures are caught, announced bilingually and offer an in-memory recovery export', () => {
@@ -42,7 +45,7 @@ test('a failed save keeps the record dialog open, rolls back the unsaved row and
   assert.match(app, /state\.transfers\.push\(item\);if\(!save\(\)\)\{state\.transfers\.pop\(\);reportFailedSave\(\);return\}\$?\('#form-dialog'\)\.close\(\)/);
   assert.match(app, /state\[keys\[formKind\]\]\.push\(item\);if\(!save\(\)\)\{state\[keys\[formKind\]\]\.pop\(\);reportFailedSave\(\);return\}\$\('#form-dialog'\)\.close\(\);render\(\);toast\('Record saved locally\.'\)/);
   assert.equal(/save\(\);render\(\);toast\('Record saved locally\.'\)/.test(app), false);
-  assert.match(app, /if\(!save\(\)\)throw new Error\(window\.LedgerI18n\.language==='zh-Hant'\?'備份已讀取/);
+  assert.match(app, /if\(!save\(\)\)\{\s*state=previousState;\s*storageRecovery=previousRecovery;\s*if\(fromRecovery\)recoveryView\(\);\s*throw new Error\(window\.LedgerI18n\.language==='zh-Hant'\?/);
 });
 
 test('i18n initialization tolerates browsers that deny localStorage access', () => {
